@@ -699,7 +699,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 
   <button type="button" class="strip" id="side-strip" title="Open the selection panel" aria-label="Open the selection panel" aria-controls="side"><span>‹</span><span class="vl">Selection</span></button>
   <aside class="side" id="side" aria-label="Selection" hidden>
-    <div class="side-h"><span id="side-title">Selection</span><span class="grp"><button class="tbtn" type="button" id="clear-ov" title="Remove every edit made on selected letters: font, weight, align, case, rotation, fill, color, letter boxes and bands. Left-panel settings stay, including the paragraph band, random outline and the boxes Random letter boxes placed. ⌘Z brings them back.">Clear edits</button><button class="tbtn" type="button" id="side-close" aria-label="Close the right panel">Close ›</button></span></div>
+    <div class="side-h"><span id="side-title">Selection</span><span class="grp"><button class="tbtn" type="button" id="clear-ov" title="Remove every edit made on selected letters: font, weight, size, align, case, rotation, fill, color, letter boxes and bands. Left-panel settings stay, including the paragraph band, random outline and the boxes Random letter boxes placed. ⌘Z brings them back.">Clear edits</button><button class="tbtn" type="button" id="side-close" aria-label="Close the right panel">Close ›</button></span></div>
 
     <div id="side-sel">
       <section class="cell">
@@ -716,6 +716,8 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
         <div class="ctl"><label for="sel-fam">Font</label><output></output><select id="sel-fam" style="grid-column:1/-1"></select></div>
         <div class="ctl"><label>Weight</label><output></output></div>
         <div class="opts" id="sel-styles"></div>
+        <div class="ctl"><label for="sel-sz">Size</label><span class="numin"><input type="number" id="sel-sz-n" min="25" max="500" step="1" aria-label="Size in % of the text's size">%</span><input type="range" id="sel-sz" min="25" max="500" step="1"></div>
+        <div class="btns"><button class="btn sm" type="button" id="sel-sz-auto" title="Back to the text's own size, Size range included">Auto</button></div>
         <div class="ctl"><label>Align</label><output></output></div>
         <div class="opts" id="sel-va" role="group" aria-label="Alignment for selection">
           <button type="button" data-v="">Auto</button>
@@ -730,7 +732,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
           <button type="button" data-v="upper">All caps</button>
           <button type="button" data-v="lower">All lower</button>
         </div>
-        <p class="hint">Font, weight, alignment and case of the selected letters. Case changes only these letters, on top of the Text group's case.</p>
+        <p class="hint">Font, weight, size, alignment and case of the selected letters. Size is a share of the text's Size; letters with a size of their own leave Size range out. Case changes only these letters, on top of the Text group's case.</p>
       </section>
 
       <section class="cell">
@@ -863,18 +865,19 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
       <section><h4>Distribution</h4><p>Ramp sets light → heavy from the start of the text to the end; Ramp per line restarts on every line. Alternate switches between the lighter and heavier half of the pool. Wave has a Period. Weight mix still decides how many letters leave the base style.</p></section>
       <section><h4>Even gaps</h4><p>Where neighbouring letters come from different fonts, their sidebearings differ and the gaps look uneven. Even gaps adjusts the left letter's tracking so the gap moves halfway between the spacing of the two fonts it joins, instead of jumping from one to the other. It exports as tracking.</p></section>
       <section><h4>Match size</h4><p>Different families at the same point size look different sizes. x-height or Cap height scales each letter's font so its lowercase x or capital H is as tall as in the base style (limited to 60–160%). It is written as the letter's point size, so it stays editable; leading follows the nominal size.</p></section>
+      <section><h4>Letter size</h4><p>Select letters and set <b>Size</b> under Letter in the right panel: 25 to 500% of the text's Size, so big and small keep their proportion when you change Size. Match size still applies; Size range doesn't, so letters set to the same size really match. <b>Auto</b> removes it. Lines keep their distance, so a big letter can overlap the lines around it. The background, pattern, marks and PNG grow to hold big letters. It exports as the letter's point size, live text as ever; in Photoshop a very big letter can hang over the edge of the new document.</p></section>
       <section><h4>Typing on the canvas</h4><p><b>Double-click</b> a letter to type into the text right there (the caret goes to the nearer side of the letter); double-click empty canvas to type at the end. When the text is empty, a single click on the canvas starts typing. Arrows, Home / End, Shift to select, Backspace / Delete, Return, ⌘A, and copy, cut and paste as plain text work as in a text field, and input methods (Chinese, Japanese) too. Up / Down and Home / End follow the lines as they show, wrapped lines included. Esc, or a click outside the text, stops typing; single clicks and drags select letters as before. It is the same as typing in the Text field, which follows along: letter edits stay with their letters, and a burst of typing is one undo step. Styles are picked letter by letter along the text, so typing changes the random style of the letters after the caret, just as in the Text field.</p></section>
       <section><h4>Width</h4><p><b>Width</b> in the Type group wraps long lines at spaces. While it is on, a light dashed line on the canvas shows the paragraph width. <b>Canvas</b> wraps at the width of the canvas at 100% zoom, so it follows the window and the panels but not zoom; <b>Fixed</b> wraps at the width you set, the same on every screen. Drag the small handle at the edge of the text to set a Fixed width. A word longer than the width breaks between letters, and the space at a break is dropped; returns still break as before. <b>Off</b> breaks only at returns. Wrapped lines are real lines: letter align, even gaps, bands, Height Line and the paragraph band follow them, and the .jsx gets one line of point text per wrapped line, not an area text box. A specimen saved with Canvas keeps the width it wrapped at and loads as Fixed. Rotated or jittered letters can reach a little past the width: the canvas then draws the edge and hatches the part that sticks out, never in the PNG or the .jsx. When a Fixed width you set (by the handle or the slider) runs past the canvas, a dialog offers <b>Fit to canvas</b>, which switches Width back to Canvas. <button type="button" class="tbtn" id="wrap-note-on">Show the width reminders again</button></p></section>
       <section><h4>Letter align</h4><p>Top, middle and bottom alignment are written as baseline shift values. If you change a letter or its font afterwards, export again to re-align.</p></section>
       <section><h4>Group titles</h4><p>Click a group title in the left panel to fold the group to its title row (▸) or open it again (▾); each group remembers its own state. Folding Font pool hides every family; a family's name folds that family to one row, which still shows its share of mix. The left panel has two tabs: <b>Type</b> (font pool, text, mix, type with letter align, jitter) and <b>Style</b> (look, color, paragraph band, random letter boxes, pattern, registration marks, random outline). On a first visit Jitter and the palette list start folded; once you fold or open them yourself, your choice stays. Paragraph band, Pattern and Registration marks show only Off / On until you switch them on. The right side of each title row sums up what the group is set to, and follows every change; hover it for the full text if it is cut short. Groups with a short note have a <b>?</b> next to their title: click it to show the note, again to hide it. <b>Clear</b>, next to the tabs, sets everything in the left panel (both tabs) back to its default, including the style new boxes and bands get, and removes the boxes Random letter boxes placed; your text, fonts, seed, guides and right-panel edits stay.</p></section>
-      <section><h4>Right panel</h4><p>Selecting letters opens it with their font, size, shift and tracking at the top, then weight, align, <b>rotation</b>, <b>fill</b> and <b>boxes</b>. With nothing selected it folds to a narrow <b>Selection</b> strip on the right edge, and the canvas takes the room; deselecting folds it again. Close › folds it while letters stay selected, until you select other letters; the strip's ‹ opens it. <b>Fill</b> sets selected letters Solid or Outline; Stroke sets the weight of the selected outline letters and is greyed while none is selected. While Random outline is on, a third choice, Random, hands the letters back to it. Settings for the whole text are in the left panel's <b>Style</b> tab: Random outline (with Stroke), the Paragraph band and Random letter boxes. Clear edits removes what you set on selected letters, and bands; the left panel's Clear resets the left panel's settings and removes the boxes Random letter boxes placed. A drag that starts on empty canvas selects the letters it sweeps over. The panel keeps its place: selecting other letters, or deselecting and reselecting, brings back the group you were using. <b>Hover info</b> in the bar above the canvas switches the hover tag on and off.</p></section>
+      <section><h4>Right panel</h4><p>Selecting letters opens it with their font, size, shift and tracking at the top, then weight, <b>size</b>, align, <b>rotation</b>, <b>fill</b> and <b>boxes</b>. With nothing selected it folds to a narrow <b>Selection</b> strip on the right edge, and the canvas takes the room; deselecting folds it again. Close › folds it while letters stay selected, until you select other letters; the strip's ‹ opens it. <b>Fill</b> sets selected letters Solid or Outline; Stroke sets the weight of the selected outline letters and is greyed while none is selected. While Random outline is on, a third choice, Random, hands the letters back to it. Settings for the whole text are in the left panel's <b>Style</b> tab: Random outline (with Stroke), the Paragraph band and Random letter boxes. Clear edits removes what you set on selected letters, and bands; the left panel's Clear resets the left panel's settings and removes the boxes Random letter boxes placed. A drag that starts on empty canvas selects the letters it sweeps over. The panel keeps its place: selecting other letters, or deselecting and reselecting, brings back the group you were using. <b>Hover info</b> in the bar above the canvas switches the hover tag on and off.</p></section>
       <section><h4>Boxes</h4><p>Letter boxes follow each letter's ink, size and shift, and turn with it. A band runs under the selection, as tall as its tallest letter or stepping with each one; the paragraph band does the same for every line. There are two <b>Box style</b> editors. The one in the left panel, folded under Random letter boxes, styles the whole text: the paragraph band, or every letter box (Paragraph band / Letter boxes). The one in the right panel styles the boxes and bands on the selected letters. A letter box you styled in the right panel, or whose fill you set by hand, keeps its style: the left editor and Reroll boxes leave it alone; Clear edits removes it. In Box style, Expand X and Y make a box wider or taller than the ink (negative values make it smaller), and Move X and Y shift it right and up (all four snap to 0 when you drag close to the tick at 0); a rotated letter's box moves along the letter's own axes. Letter boxes also have <b>Height</b> (Glyph: the letter's own ink; Line: as tall as the line's tallest letter) and <b>Width</b> (Glyph: the letter as set, without tracking; Advance: up to the next letter, so neighbouring boxes touch). Line + Advance makes a grid of columns. A letter can have a letter box and a band at once: when the selection has both, Box style shows <b>Letter boxes / Band</b> to pick which one its controls change (Add letter boxes and Add band switch to what they just added). With <b>Each corner</b>, the four corners sit in a grid laid out like the box: type a radius, or drag the small corner icon sideways, and pick Round, Bevel or Inverse under it. They export under the text as vector shapes: InDesign rectangles keep live corner options, Illustrator and Photoshop get the exact path.</p></section>
       <section><h4>Color</h4><p>Box fill, box stroke and the background also take <b>No color</b>: the crossed-out swatch after the hex field (or type none). A box with no fill shows only its stroke; a background with no color leaves the PNG transparent. In the .jsx export a box with no fill keeps just its stroke (no fill in Illustrator and InDesign, a shape layer with its fill switched off in Photoshop); a box with neither fill nor stroke is left out. The <b>Color</b> group in the left panel's Style tab sets the <b>text</b> and <b>background</b> colors for the whole design, as RGB hex: click the big swatch for the system picker, type a hex value and press Enter, or click a small swatch (the current color's swatch is outlined). The row under each color holds the last eight colors used; with a palette active, a row of the palette's colors sits above it, under every color control. A <b>palette</b> sets text and background in one click, and the box and band fill too when it has a block color. Click the active palette again to roll a new color match from its colors (text that stays readable on the background, and a block color that shows on it); ⌘Z goes back. The palette list starts as a row of chips; open it with the arrow next to Palettes to see the names, and Mixweight remembers your choice. Black on white goes back to the start. Selected letters get their own color under Fill in the right panel (Use text color removes it); outline letters stroke in their color. Box style has Fill and Stroke colors and a <b>blend</b> mode (Normal, Multiply, Screen, Overlay, Difference), which mixes a box with the background and the boxes under it, never with the text. The background fills the text block plus a margin, the same area the PNG crops to. The guidelines' color is under <b>Guides</b> in the bar above the canvas. Random letter boxes have a <b>Box color</b>: Single gives every box its own fill; From palette gives each randomly placed box a color from the active palette's block and extra colors, picked by the seed, so Reroll boxes changes placement and colors together. A box whose fill you set by hand keeps it, and Reroll leaves it in place. From palette needs a palette with a block color. Everything exports: text color per letter, RGB fills and strokes (neutral greys stay greys, a Black tint in InDesign), blend modes, and the guideline color. A background that isn't white becomes a rectangle at the very back, named Mixweight background, on its own layer (Illustrator, InDesign) or as the bottom shape layer (Photoshop). InDesign adds each RGB color as a swatch named Mixweight #RRGGBB.</p></section>
       <section><h4>Outline and rotation</h4><p>Outline letters export as live text with no fill and a stroke in the letter's color; rotation as character rotation, about the centre of the em box. Photoshop can do neither per letter inside one type layer, so those letters become their own type layers (outline as a layer-style stroke) and the main layer keeps a space of the same width.</p></section>
       <section><h4>Guidelines</h4><p>Baseline, x-height, cap height and ascender of the base style at the set size. Tick Include in export under <b>Guides</b> (the bar above the canvas) to export them as plain lines on their own layer or group, named Mixweight guidelines.</p></section>
       <section><h4>Guides and Decoration</h4><p><b>Guides</b> in the bar above the canvas opens the guidelines: baseline, x-height, cap height and ascender of the base style, each on its own switch, their color, and Include in export. It reads On while any guideline shows; click outside or press Esc to close it. The <b>Pattern</b> and <b>Registration marks</b> groups are in the left panel's Style tab; each shows just Off / On until you switch it on. The <b>pattern</b> (Grid, Dots, Crosses, Lines, Diagonal) is drawn behind the boxes and the text, in the text block plus a margin, the area the PNG crops to; cells start at that area's top-left corner. Cell size runs from 2 to 120 pt. Dots have a Dot size as a share of the cell (100% and neighbouring dots touch), so they stay visible at any cell size; the other types have a Line weight. Box blend modes mix with it. <b>Registration marks</b> are crosshairs at the four corners of that same area: Size, Line weight, Inset (how far in from each corner) and Color; on a small area they stop at the middle. Pattern and marks show on the canvas and in the PNG (always inside it). They export to the .jsx as editable vectors on their own layers (Mixweight pattern, Mixweight marks); a pattern with more than 4000 pieces is too fine and is left out of the .jsx (make the Cell size larger, or use PNG).</p></section>
       <section><h4>Layers</h4><p>The .jsx puts each part on its own layer, bottom to top: Mixweight background, Mixweight pattern, Mixweight boxes, Mixweight marks, Mixweight text, Mixweight guidelines (Illustrator and InDesign layers; Photoshop shape layers, with the text layers in a Mixweight text group). Exporting again into the same document reuses those layers. Only the parts you use are made.</p></section>
-      <section><h4>PNG</h4><p><b>PNG</b> in the top bar saves a picture of the text and its boxes exactly as on the canvas, cropped to the text block plus a margin, without selection marks, hover or zoom. Pick the scale (1× is one pixel per point), a transparent background, and whether the guidelines that are switched on come along (separate from Include in export). Download it, or copy it to the clipboard; if the browser won't copy, it downloads instead. It is a flat image, not editable text. Chrome or Edge.</p></section>
+      <section><h4>PNG</h4><p><b>PNG</b> in the top bar saves a picture of the text and its boxes exactly as on the canvas, cropped to the text block plus a margin (more where a letter you made bigger sticks out), without selection marks, hover or zoom. Pick the scale (1× is one pixel per point), a transparent background, and whether the guidelines that are switched on come along (separate from Include in export). Download it, or copy it to the clipboard; if the browser won't copy, it downloads instead. It is a flat image, not editable text. Chrome or Edge.</p></section>
     </div>
     <footer><span></span><button class="btn solid" value="close">Close</button></footer>
   </form>
@@ -1794,7 +1797,7 @@ const S = Object.assign(structuredClone(DEFAULTS), {
   families: [],           // {name, ids:[], on:Set, source, variable}
   baseId: null,
   // glyph index -> {style?: id, va?: 'baseline'|'top'|'middle'|'bottom', fill?: 'solid'|'outline', sw?: pt,
-  //                 rot?: deg, ra?: jitter deg, ru?: jitter unit −1…1, box?: box style, col?: text color hex}
+  //                 sz?: % of the text's size, rot?: deg, ra?: jitter deg, ru?: jitter unit −1…1, box?: box style, col?: text color hex}
   overrides: new Map(),
   sel: new Set(),
   anchor: null,
@@ -2178,7 +2181,10 @@ function compute() {
       at.alt = picks;
       st = pickFrom(pool, widths, rnd(seed, unit, 1), at);
     }
-    const size = r1(Math.max(1, S.size * matchFactor(st, base) * (1 + S.sizeVar / 100 * (2 * rnd(seed, unit, 2) - 1))));
+    const set = S.size * matchFactor(st, base);
+    // size0: the size without a Letter size edit. A letter with one (sz, %) leaves Size range out, so equal edits match.
+    const size0 = r1(Math.max(1, set * (1 + S.sizeVar / 100 * (2 * rnd(seed, unit, 2) - 1))));
+    const sz = ov && ov.sz || 0, size = sz ? r1(Math.max(1, set * sz / 100)) : size0;
     const jit = r1(S.baseJit * (2 * rnd(seed, unit, 3) - 1));
     const tr = Math.round(S.track + S.trackJit * (2 * rnd(seed, unit, 4) - 1));
     const va = (ov && ov.va) || S.valign;
@@ -2192,7 +2198,7 @@ function compute() {
     // From palette: a randomly placed box whose fill wasn't set by hand takes a block or extra color.
     if (box && box.auto && !box.hand && boxInks) box = Object.assign({}, box, { fill: boxInks[Math.floor(rnd(S.boxSeed, i, 10) * boxInks.length)] });
     const col = ov && ov.col || null;
-    lines[lines.length - 1].push({ i, ch, st, size, jit, tr, tr0: tr, va, bs: 0, sw, rot, box, col, ov: !ovEmpty(ov) });
+    lines[lines.length - 1].push({ i, ch, st, size, size0, sz, jit, tr, tr0: tr, va, bs: 0, sw, rot, box, col, ov: !ovEmpty(ov) });
     pos++; linePos++;
   });
   for (const line of lines) { if (S.gaps) evenGaps(line); alignLine(line); }
@@ -2308,9 +2314,26 @@ function paintLines(lines) {
   out.replaceChildren(frag);
 }
 
+// A letter with its own size must not move its line: the browser would push the baseline down to make room, but the
+// exported lines keep their leading. Each such line is moved back to where it sits with the letters at size0.
+function holdBaselines() {
+  const sps = [...out.querySelectorAll('.g')].map(sp => [sp, S.gmap.get(+sp.dataset.i)]).filter(([, g]) => g.sz);
+  if (!sps.length) return;
+  const lns = [...new Set(sps.map(([sp]) => sp.parentNode))], z = S.zoom || 1;
+  const ys = () => lns.map(ln => ln.firstChild.getBoundingClientRect().bottom);
+  for (const [sp, g] of sps) sp.style.fontSize = g.size0 + 'px';
+  const want = ys();
+  for (const [sp, g] of sps) sp.style.fontSize = g.size + 'px';
+  const got = ys();
+  lns.forEach((ln, k) => {
+    ln.style.position = 'relative';
+    ln.style.top = ((parseFloat(ln.style.top) || 0) + (want[k] - got[k]) / z) + 'px';
+  });
+}
 // Measure every letter as laid out (unzoomed px = pt): x from the text block's left edge, its advance, its line's
 // baseline. Boxes, guides and the exports all work from these numbers. Rotation is applied after measuring.
 function layout() {
+  holdBaselines();
   const z = S.zoom || 1, o = out.getBoundingClientRect();
   S.W = o.width / z; S.lb = []; S.lw = [];
   [...out.querySelectorAll('.ln')].forEach((ln, k) => {
@@ -2391,13 +2414,9 @@ function wrapOverflow() {
   const E = wrapEdges(w), tol = 0.5;
   const checkL = S.align !== 'left', checkR = S.align !== 'right';
   for (const line of S.lines) for (const g of line) {
-    const e = inkExt(g), k = ink(g.st, g.ch);
-    if (!e || !k || g.x == null) continue;
-    const by = S.lb[g.k];
-    let c = [[g.x + k.lsb * g.size, e.t], [g.x + g.adv - k.rsb * g.size, e.t], [g.x + g.adv - k.rsb * g.size, e.b], [g.x + k.lsb * g.size, e.b]];
-    if (g.rot) c = c.map(q => rotPt(q, pivotOf(g), g.rot));
-    const xs = c.map(q => q[0]), ys = c.map(q => q[1] + by);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const q = inkRect(g);
+    if (!q) continue;
+    const { x0, x1, y0, y1 } = q;
     if (checkR && x1 > E.r + tol) res.push({ x0: E.r, x1, y0, y1 });
     if (checkL && x0 < E.l - tol) res.push({ x0, x1: E.l, y0, y1 });
   }
@@ -2460,6 +2479,16 @@ function wrapNote(show) {
 const KAPPA = 0.5523;
 // The letter's ink, top and bottom, y down from the baseline, baseline shift included. null for blank glyphs.
 const inkExt = g => g.inkTop == null ? null : { t: -(g.inkTop + g.bs), b: -(g.inkBot + g.bs) };
+// The box around the letter's ink as it sits on the sheet, shift and rotation included. null for blank glyphs.
+function inkRect(g) {
+  const e = inkExt(g), k = ink(g.st, g.ch);
+  if (!e || !k || g.x == null) return null;
+  const by = S.lb[g.k];
+  let c = [[g.x + k.lsb * g.size, e.t], [g.x + g.adv - k.rsb * g.size, e.t], [g.x + g.adv - k.rsb * g.size, e.b], [g.x + k.lsb * g.size, e.b]];
+  if (g.rot) c = c.map(q => rotPt(q, pivotOf(g), g.rot));
+  const xs = c.map(q => q[0]), ys = c.map(q => q[1] + by);
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+}
 const pivotOf = g => [g.x + g.adv / 2, -(g.bs + ROT_PIVOT * g.size)];
 function rotPt(p, P, deg) {
   const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), dx = p[0] - P[0], dy = p[1] - P[1];
@@ -2643,10 +2672,26 @@ function drawSelMarks() {
   svg.innerHTML = (d ? `<path class="halo" d="${d}"/><path class="tick" d="${d}"/>` : '') + caretMarkup();
 }
 // The frame: the text block plus the export margin, in block coordinates. The background fills it, the PNG crops
-// to it.
+// to it. A letter made bigger by hand (sz) that reaches out of the block pushes that side out, so its ink keeps the
+// margin too; so do letters aligned to it (top / middle / bottom), which move with it. Whole pt, to stay crisp.
 function frame() {
-  const { tw, th } = measure(), m = exportMargin();
-  return { x: -m, y: -m, w: tw + m * 2, h: th + m * 2, m };
+  const { tw, th } = measure(), m = exportMargin(), grown = g => g.sz && g.size > g.size0;
+  let l = 0, t = 0, r = 0, b = 0;
+  for (const line of S.lines) {
+    if (!line.some(grown)) continue;
+    for (const g of line) {
+      const q = grown(g) || g.va !== 'baseline' ? inkRect(g) : null, o = g.sw / 2; // an outline's stroke runs half outside the ink
+      if (!q) continue;
+      l = Math.max(l, Math.ceil(o - q.x0)); t = Math.max(t, Math.ceil(o - q.y0));
+      r = Math.max(r, Math.ceil(q.x1 + o - tw)); b = Math.max(b, Math.ceil(q.y1 + o - th));
+    }
+  }
+  return { x: -m - l, y: -m - t, w: tw + m * 2 + l + r, h: th + m * 2 + t + b, m };
+}
+// Room the frame takes around the text block on the canvas: all of it when it shows, else only what big letters need.
+function frameRoom() {
+  const f = frame(), { tw, th } = measure(), m = frameShown() ? 0 : f.m;
+  return { t: -f.y - m, r: f.w + f.x - tw - m, b: f.h + f.y - th - m, l: -f.x - m };
 }
 const hasBg = () => S.bgCol !== '#ffffff' && S.bgCol !== 'none'; // 'none': no background, a transparent PNG
 const frameShown = () => hasBg() || S.patOn === 'on' || S.regOn === 'on';
@@ -2735,8 +2780,9 @@ function drawDeco() {
   deco.setAttribute('width', Math.ceil(S.W || 0));
   deco.setAttribute('height', Math.ceil(out.getBoundingClientRect().height / (S.zoom || 1)));
   deco.innerHTML = decoMarkup(false, true, true);
-  // A colored frame gets room around it on the canvas, the same margin the exports use.
-  $('#sheet').style.margin = frameShown() ? exportMargin() + 'px' : '';
+  // A colored frame gets room around it on the canvas, the same margin the exports use; big letters get theirs.
+  const f = frameRoom();
+  $('#sheet').style.margin = f.t || f.r || f.b || f.l ? `${f.t}px ${f.r}px ${f.b}px ${f.l}px` : '';
 }
 
 function corners() {
@@ -2809,6 +2855,19 @@ function paintSelection() {
   } else if (side.prev.size) { side.open = false; side.shut = false; }
   side.prev = new Set(S.sel);
   renderInspector();
+}
+// The letter under the pointer. A letter made bigger by hand covers its neighbours with its empty line box, so then
+// the letter whose ink is under the pointer wins, the smallest one if several are.
+function letterAt(e) {
+  const sp = e.target.closest('.g');
+  if (!sp || !S.lines.some(l => l.some(g => g.sz))) return sp;
+  const o = out.getBoundingClientRect(), z = S.zoom || 1, x = (e.clientX - o.left) / z, y = (e.clientY - o.top) / z;
+  let best = null, area = Infinity;
+  for (const g of glyphList()) {
+    const q = inkRect(g), a = q && (q.x1 - q.x0) * (q.y1 - q.y0);
+    if (q && a < area && x >= q.x0 - 1 && x <= q.x1 + 1 && y >= q.y0 - 1 && y <= q.y1 + 1) { best = g; area = a; }
+  }
+  return best ? out.querySelector(`.g[data-i="${best.i}"]`) : sp;
 }
 function selectRange(a, b) {
   const lo = Math.min(a, b), hi = Math.max(a, b);
@@ -3025,7 +3084,7 @@ function setupTyping() {
   // Double-click: a letter puts the caret on its nearer side, empty canvas at the end of the text.
   const dbl = e => {
     if (e.button !== 0) return false;
-    const sp = e.target.closest('.g');
+    const sp = letterAt(e);
     if (sp) { tyStart(tyHit(sp, e)); return true; }
     if (e.target.closest('#stage') && !e.target.closest('#wrap-h')) { tyStart(Array.from(S.text).length); return true; }
     return false;
@@ -3040,7 +3099,7 @@ function setupTyping() {
       return;
     }
     if (!TY.on) return;
-    const sp = e.target.closest('.g'), o = out.getBoundingClientRect();
+    const sp = letterAt(e), o = out.getBoundingClientRect();
     const inside = e.clientX >= o.left && e.clientX <= o.right && e.clientY >= o.top && e.clientY <= o.bottom;
     if (sp) {
       const c = tyHit(sp, e);
@@ -3054,7 +3113,7 @@ function setupTyping() {
   $('#stage').addEventListener('dblclick', e => { if (!TY.on && dbl(e)) { dragging = false; e.preventDefault(); } });
   out.addEventListener('pointerover', e => {
     if (!TY.on || !TY.drag) return;
-    const sp = e.target.closest('.g'); if (!sp) return;
+    const sp = letterAt(e); if (!sp) return;
     tySet(tySel().a, tyHit(sp, e));
   });
   window.addEventListener('pointerup', () => { TY.drag = false; });
@@ -3136,6 +3195,13 @@ const ptTxt = v => num(v) + ' pt';
 const dhTxt = v => sgn(v) + ' pt';
 let jitAmt = 6;
 
+// Letter size: slider, number (left alone while it is typed in, unless force) and Auto. 0 = no edit.
+function syncSz(gs, force) {
+  const vs = new Set(gs.map(g => g.sz)), n = $('#sel-sz-n');
+  $('#sel-sz').value = gs[0].sz || 100;
+  if (force || document.activeElement !== n) { n.value = vs.size === 1 && gs[0].sz || ''; n.placeholder = vs.size === 1 ? 'Auto' : 'Mixed'; }
+  $('#sel-sz-auto').disabled = !gs.some(g => g.sz);
+}
 function renderSelPanel(gs) {
   fillTag($('#sel-info'), tagRows(gs));
   const fams = new Set(gs.map(g => g.st.family));
@@ -3160,13 +3226,15 @@ function renderSelPanel(gs) {
     b.onclick = () => { record(); for (const g of selectedGlyphs()) ovFor(g.i).style = id; render(); save(); };
     host.appendChild(b);
   }
+  syncSz(gs);
   const css = new Set(gs.map(g => ovOf(g).cs || ''));
   press('#sel-case', css.size === 1 ? [...css][0] : null);
   const vas = new Set(gs.map(g => ovOf(g).va || ''));
   press('#sel-va', vas.size === 1 ? [...vas][0] : null);
   const va = vas.size === 1 ? { '': 'Auto', baseline: 'Base', top: 'Top', middle: 'Mid', bottom: 'Bottom' }[[...vas][0]] : 'Mixed';
   const stl = stys.size === 1 ? S.styles.get([...stys][0]).style : 'Mixed';
-  summary('sum-letter', `${fams.size === 1 ? [...fams][0] : 'Mixed'} · ${stl} · ${va}`);
+  const szs = new Set(gs.map(g => g.sz));
+  summary('sum-letter', `${fams.size === 1 ? [...fams][0] : 'Mixed'} · ${stl} · ` + (szs.size > 1 ? 'Mixed size · ' : gs[0].sz ? gs[0].sz + '% · ' : '') + va);
 
   // rotate
   const rots = new Set(gs.map(g => ovOf(g).rot || 0)), rot0 = ovOf(gs[0]).rot || 0;
@@ -4080,9 +4148,9 @@ function faceB64(css) {
   }
   return b64Cache.get(css);
 }
-// o: { scale, transparent, guides }. Crop: the text block plus the .jsx export's margin.
+// o: { scale, transparent, guides }. Crop: the frame.
 function pngSVG(o) {
-  const { w: W, h: H, m } = frame();
+  const { x: X, y: Y, w: W, h: H } = frame();
   const used = [...new Set(S.lines.flat().map(g => g.st.css))].filter(c => faceBytes.has(c));
   const faces = used.map(c => `@font-face{font-family:"${c}";src:url(data:font/sfnt;base64,${faceB64(c)})}`).join('');
   const txt = out.cloneNode(true);
@@ -4090,7 +4158,7 @@ function pngSVG(o) {
   for (const sp of txt.querySelectorAll('.g')) sp.classList.remove('sel', 'hov');
   const cs = getComputedStyle(out);
   Object.assign(txt.style, {
-    position: 'absolute', left: m + 'px', top: m + 'px', width: S.W + 'px', margin: '0',
+    position: 'absolute', left: -X + 'px', top: -Y + 'px', width: S.W + 'px', margin: '0',
     fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: '400', fontStyle: 'normal', color: S.textCol,
     whiteSpace: 'pre', fontKerning: 'normal', fontSynthesis: 'none',
   });
@@ -4100,7 +4168,7 @@ function pngSVG(o) {
   const w = Math.round(W * o.scale), h = Math.round(H * o.scale);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${W} ${H}">` +
     `<style>${faces}${rules}</style>` +
-    `<g transform="translate(${m} ${m})">${decoMarkup(true, o.guides, !o.transparent)}</g>` +
+    `<g transform="translate(${-X} ${-Y})">${decoMarkup(true, o.guides, !o.transparent)}</g>` +
     `<foreignObject width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${W}px;height:${H}px">` +
     new XMLSerializer().serializeToString(txt) + `</div></foreignObject></svg>`;
   return { svg, w, h };
@@ -4136,8 +4204,7 @@ function exportPNG() {
 }
 
 async function pngOut(copy) {
-  const o = Object.assign({}, S.png), { tw, th } = measure(), m = exportMargin();
-  const side = Math.max(tw, th) + m * 2;
+  const o = Object.assign({}, S.png), f = frame(), side = Math.max(f.w, f.h);
   let note = '';
   if (side * o.scale > PNG_MAX) {
     o.scale = [4, 2, 1].find(s => side * s <= PNG_MAX) || PNG_MAX / side;
@@ -4204,6 +4271,7 @@ function specValue(k, v) {
   if (typeof d === 'boolean') return typeof v === 'boolean' ? v : undefined;
   return v && typeof v === 'object' ? structuredClone(v) : undefined; // structured settings go through fixDeco()
 }
+const SZ_MIN = 25, SZ_MAX = 500; // Letter size, % of the text's size
 const OV_ENUMS = { va: ['baseline', 'top', 'middle', 'bottom'], fill: ['solid', 'outline'], cs: ['upper', 'lower'] };
 // Applies a specimen (text or parsed object) as one undo step. → { missing: [names], newer, title } or { error }.
 function loadSpecimen(src) {
@@ -4248,7 +4316,7 @@ function loadSpecimen(src) {
       const v = e[1], w = {};
       if (v.style) w.style = resolveFont(v.style) || S.baseId;
       for (const k of ['va', 'fill', 'cs']) if (OV_ENUMS[k].includes(v[k])) w[k] = v[k];
-      for (const k of ['sw', 'rot', 'ra']) if (Number.isFinite(v[k])) w[k] = v[k];
+      for (const k of ['sz', 'sw', 'rot', 'ra']) if (Number.isFinite(v[k])) w[k] = v[k];
       if (Number.isFinite(v.ru)) w.ru = clamp(v.ru, -1, 1);
       if (v.box && typeof v.box === 'object') w.box = v.box;
       if (typeof v.col === 'string') w.col = v.col;
@@ -4288,6 +4356,11 @@ function fixDeco() {
   for (const [k, v] of S.overrides) {
     if (v.box) S.overrides.set(k, Object.assign({}, v, { box: normStyle(v.box) }));
     if ('col' in v && !hexOf(v.col)) { const w = Object.assign({}, S.overrides.get(k)); delete w.col; S.overrides.set(k, w); }
+    if ('sz' in v) {
+      const w = Object.assign({}, S.overrides.get(k));
+      if (Number.isFinite(v.sz)) w.sz = clamp(Math.round(v.sz), SZ_MIN, SZ_MAX); else delete w.sz;
+      S.overrides.set(k, w);
+    }
   }
   for (const k of ['textCol', 'bgCol', 'guideCol']) S[k] = hexOf(S[k]) || (k === 'bgCol' && S[k] === 'none' ? 'none' : DEFAULTS[k]);
   if (!PALETTES.some(P => P.name === S.palette)) S.palette = '';
@@ -4424,7 +4497,7 @@ function setZoom(z, fit = false) {
 }
 function fitZoom() {
   const stage = $('#stage'), sheet = $('#sheet');
-  const w = sheet.getBoundingClientRect().width / (S.zoom || 1) + (frameShown() ? exportMargin() * 2 : 0);
+  const f = frameRoom(), w = sheet.getBoundingClientRect().width / (S.zoom || 1) + f.l + f.r;
   setZoom(clamp((stage.clientWidth - 96) / w, 0.25, 2), true);
 }
 
@@ -4743,7 +4816,7 @@ async function boot() {
   seedIn.addEventListener('blur', () => closeSeed(true));
   // The proof's drag selection stops focus moving, so catch clicks outside directly too.
   document.addEventListener('pointerdown', e => { if (e.target !== seedIn) closeSeed(true); }, true);
-  // Clear edits (right panel): every edit made on selected letters (font, weight, align, case, rotation, fill,
+  // Clear edits (right panel): every edit made on selected letters (font, weight, size, align, case, rotation, fill,
   // color, letter boxes) and every band. Left-panel settings stay, and so do the boxes Random letter boxes placed.
   $('#clear-ov').onclick = () => {
     if (!S.bands.length && [...S.overrides.values()].every(v => autoBox(v) && Object.keys(v).length === 1)) return;
@@ -4843,6 +4916,17 @@ async function boot() {
   $('#side-close').onclick = () => { side.open = false; side.shut = S.sel.size > 0; sideRender(); };
   const eachSel = fn => { for (const g of selectedGlyphs()) { fn(ovFor(g.i), g); cleanOv(g.i); } render(); save(); };
   const optClick = (sel, fn) => $(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (b) fn(b.dataset.v, b); });
+  // letter size: typed values apply once they are in range; leaving the field clamps what is there
+  const setSz = v => { record('sel-sz'); eachSel(o => { o.sz = v; }); };
+  $('#sel-sz').addEventListener('input', e => setSz(+e.target.value));
+  $('#sel-sz-n').addEventListener('input', e => { const v = Math.round(+e.target.value); if (v >= SZ_MIN && v <= SZ_MAX) setSz(v); });
+  $('#sel-sz-n').addEventListener('change', e => {
+    const v = clamp(Math.round(+e.target.value), SZ_MIN, SZ_MAX), gs = selectedGlyphs();
+    if (e.target.value.trim() !== '' && gs.some(g => g.sz !== v)) setSz(v);
+    if (gs.length) syncSz(selectedGlyphs(), true);
+  });
+  $('#sel-sz-n').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
+  $('#sel-sz-auto').onclick = () => { record(); eachSel(o => { delete o.sz; }); };
   // rotate
   const setRot = v => { if (!isFinite(v)) return; v = clamp(Math.round(v * 10) / 10, -360, 360); record('rot'); eachSel(o => { o.rot = v; }); };
   $('#rot').addEventListener('input', e => setRot(+e.target.value));
@@ -4973,7 +5057,7 @@ async function boot() {
   sideEl.addEventListener('keydown', e => { if (e.target.matches('input[type=number]') && (e.key === 'Enter' || e.key === 'Escape')) adjusting(false); });
 
   // hover info
-  out.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; hoverAt(e.target.closest('.g'), e); });
+  out.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; hoverAt(letterAt(e), e); });
   out.addEventListener('pointerleave', hideTag);
   $('#stage').addEventListener('scroll', hideTag, { passive: true });
 
@@ -5015,7 +5099,7 @@ async function boot() {
 
   // click / drag selection on the proof
   out.addEventListener('pointerdown', e => {
-    const sp = e.target.closest('.g'); if (!sp || e.button !== 0) return;
+    const sp = letterAt(e); if (!sp || e.button !== 0) return;
     const i = +sp.dataset.i;
     if (e.shiftKey && S.anchor != null) selectRange(S.anchor, i);
     else if (e.metaKey || e.ctrlKey) { S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i); S.anchor = i; }
@@ -5023,13 +5107,17 @@ async function boot() {
     paintSelection();
     e.preventDefault();
   });
-  out.addEventListener('pointerover', e => {
-    if (!dragging) return;
-    const sp = e.target.closest('.g'); if (!sp) return;
+  let overI = null; // the letter a drag is on; a move within it changes nothing
+  const dragOver = e => {
+    if (!dragging) { overI = null; return; }
+    const sp = letterAt(e); if (!sp || (e.type === 'pointermove' && overI === sp.dataset.i)) return;
+    overI = sp.dataset.i;
     if (S.anchor == null) S.anchor = +sp.dataset.i; // a drag from empty canvas starts at the first letter it reaches
     selectRange(S.anchor, +sp.dataset.i);
     paintSelection();
-  });
+  };
+  out.addEventListener('pointerover', dragOver);
+  out.addEventListener('pointermove', dragOver); // small letters under a big letter's box get no pointerover of their own
   // The right panel opens a moment after the click, so the second click of a double-click lands where the first did.
   window.addEventListener('pointerup', () => { if (dragging) { dragging = false; clearTimeout(selOpenT); selOpenT = setTimeout(paintSelection, 260); } });
   // Empty canvas: a click deselects; a drag selects the letters it sweeps over.
