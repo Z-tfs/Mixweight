@@ -567,6 +567,16 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
         <button type="button" data-v="off">Off</button>
         <button type="button" data-v="on" title="Every line grows or shrinks to the same width; also sets Leading to Per line">On</button>
       </div>
+      <div class="ctl" id="big-l"><label>Lead letter</label><output></output></div>
+      <div class="opts" id="big" role="group" aria-label="Lead letter">
+        <button type="button" data-v="off">Off</button>
+        <button type="button" data-v="on" title="One letter in every line, picked by its own seed, is much bigger than the rest">On</button>
+      </div>
+      <p class="hint-on" id="big-hint">Turn on Fit lines first.</p>
+      <div id="big-more">
+        <div class="ctl"><label for="big-size">Lead size</label><output id="big-size-o"></output><input type="range" id="big-size" min="150" max="400" step="5"></div>
+        <div class="btns"><button class="btn sm" type="button" id="big-re">Reroll lead</button></div>
+      </div>
       <div class="ctl"><label>Letter align</label><output></output></div>
       <div class="opts" id="valign" role="group" aria-label="Letter alignment">
         <button type="button" data-v="baseline">Baseline</button>
@@ -878,6 +888,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
       <section><h4>Letter size</h4><p>Select letters and set <b>Size</b> under Letter in the right panel: 25 to 500% of the text's Size, so big and small keep their proportion when you change Size. Match size still applies; Size range doesn't, so letters set to the same size really match. <b>Auto</b> removes it. Lines keep their distance, so a big letter can overlap the lines around it; Leading <b>Per line</b> makes room for it. The background, pattern, marks and PNG grow to hold big letters. It exports as the letter's point size, live text as ever; in Photoshop, with Leading Even, a very big letter can hang over the edge of the new document.</p></section>
       <section><h4>Leading</h4><p><b>Even</b> keeps every line at the same distance, a share of the text's Size. <b>Per line</b> measures each line by its own largest letter: the distance down to a line is Leading times that letter's size, so big lines get room and small lines sit close. Sizes you set on letters count; Size range doesn't, so Reroll never moves the lines. An empty line counts as the text's Size. In the .jsx every line carries its own leading, still live text.</p></section>
       <section><h4>Fit lines</h4><p><b>Fit lines</b> in the Type group makes every line equally wide: each line grows or shrinks as a whole, by point size only, to the Width setting, or to the longest line when Width is Off. Turning it on also sets Leading to Per line; you can set it back. Lines wrap before they are fitted, so <b>Size</b> now decides where long text wraps and how tall blank lines are, and the fitted lines set their own size (point at a letter to see it). Letters you made bigger keep their proportion in the line. A line grows to at most 8 times its size, so a line with one letter can stay short; it then follows Line align. Edges can differ slightly, by the fonts' own side spacing.</p></section>
+      <section><h4>Lead letter</h4><p>With Fit lines on, <b>Lead letter</b> makes one letter or digit in every line much bigger than the rest (Lead size, 150 to 400% of the text's Size); the line is still fitted, so it never runs past the edge. <b>Reroll lead</b> picks other letters; the main Reroll leaves them where they are. Lines with fewer than three letters get none, and neither do lines with a letter you sized by hand: your choice wins. Select the lead letter and set its Size to make it a letter edit of your own.</p></section>
       <section><h4>Typing on the canvas</h4><p><b>Double-click</b> a letter to type into the text right there (the caret goes to the nearer side of the letter); double-click empty canvas to type at the end. When the text is empty, a single click on the canvas starts typing. Arrows, Home / End, Shift to select, Backspace / Delete, Return, ⌘A, and copy, cut and paste as plain text work as in a text field, and input methods (Chinese, Japanese) too. Up / Down and Home / End follow the lines as they show, wrapped lines included. Esc, or a click outside the text, stops typing; single clicks and drags select letters as before. It is the same as typing in the Text field, which follows along: letter edits stay with their letters, and a burst of typing is one undo step. Styles are picked letter by letter along the text, so typing changes the random style of the letters after the caret, just as in the Text field.</p></section>
       <section><h4>Width</h4><p><b>Width</b> in the Type group wraps long lines at spaces. While it is on, a light dashed line on the canvas shows the paragraph width. <b>Canvas</b> wraps at the width of the canvas at 100% zoom, so it follows the window and the panels but not zoom; <b>Fixed</b> wraps at the width you set, the same on every screen. Drag the small handle at the edge of the text to set a Fixed width. A word longer than the width breaks between letters, and the space at a break is dropped; returns still break as before. <b>Off</b> breaks only at returns. Wrapped lines are real lines: letter align, even gaps, bands, Height Line and the paragraph band follow them, and the .jsx gets one line of point text per wrapped line, not an area text box. A specimen saved with Canvas keeps the width it wrapped at and loads as Fixed. Rotated or jittered letters can reach a little past the width: the canvas then draws the edge and hatches the part that sticks out, never in the PNG or the .jsx. When a Fixed width you set (by the handle or the slider) runs past the canvas, a dialog offers <b>Fit to canvas</b>, which switches Width back to Canvas. <button type="button" class="tbtn" id="wrap-note-on">Show the width reminders again</button></p></section>
       <section><h4>Letter align</h4><p>Top, middle and bottom alignment are written as baseline shift values. If you change a letter or its font afterwards, export again to re-align.</p></section>
@@ -1735,7 +1746,7 @@ const DEFAULTS = {
   text: SAMPLE_TEXTS[0],
   caseMode: 'orig', caseAmt: 45,
   mix: 70, dist: 'uniform', wavePeriod: 13, gran: 'glyph', valign: 'baseline',
-  size: 44, leading: 92, leadMode: 'even', fit: 'off', sizeVar: 18, baseJit: 4, trackJit: 30, rotJit: 0, track: -10, match: 'off', gaps: 0,
+  size: 44, leading: 92, leadMode: 'even', fit: 'off', big: 'off', bigSize: 250, bigSeed: 3, sizeVar: 18, baseJit: 4, trackJit: 30, rotJit: 0, track: -10, match: 'off', gaps: 0,
   align: 'left', seed: 1952,
   wrap: 'canvas', wrapW: 600,              // line wrapping: 'off', 'canvas' (the canvas width) or 'fixed' (wrapW pt)
   wrapNote: true,                         // show the overflow mark and note; view state, not in undo
@@ -2228,7 +2239,7 @@ function compute() {
     // From palette: a randomly placed box whose fill wasn't set by hand takes a block or extra color.
     if (box && box.auto && !box.hand && boxInks) box = Object.assign({}, box, { fill: boxInks[Math.floor(rnd(S.boxSeed, i, 10) * boxInks.length)] });
     const col = ov && ov.col || null;
-    lines[lines.length - 1].push({ i, ch, st, size, size0, sz, nom, jit, tr, tr0: tr, va, bs: 0, sw, rot, box, col, ov: !ovEmpty(ov) });
+    lines[lines.length - 1].push({ i, ch, st, size, size0, sz, nom, set, jit, tr, tr0: tr, va, bs: 0, sw, rot, box, col, ov: !ovEmpty(ov) });
     pos++; linePos++;
   });
   for (const line of lines) { if (S.gaps) evenGaps(line); alignLine(line); }
@@ -2318,11 +2329,46 @@ function render() {
 // Fit lines: scale each line as a whole until it is as wide as the Width setting, or as the longest line when Width
 // is Off. Lines were wrapped at their unscaled sizes, so this never changes a break. One pass from the widths just
 // measured, then one small correction from the widths the browser really gives. S.fits[k] is line k's factor.
+// Lead letter: one letter or digit per line at Lead size (% of the text's size, without Size range), picked by its own
+// seed (channel 18). Lines with fewer than three, or with a letter sized by hand, get none.
+function leadOf(line, k, seed) {
+  const gs = line.filter(g => /[\p{L}\p{N}]/u.test(g.ch));
+  return gs.length < 3 || line.some(g => g.sz) ? null : gs[Math.floor(rnd(seed, k, 18) * gs.length)];
+}
+// A new seed for Reroll lead: of a few drawn, the one that changes the letter on the most lines, so it always shows.
+function newLeadSeed() {
+  let best = S.bigSeed, most = -1;
+  for (let t = 0; t < 40; t++) {
+    const s = Math.floor(Math.random() * 99999), n = S.lines.filter((line, k) => leadOf(line, k, s) !== leadOf(line, k, S.bigSeed)).length;
+    if (n > most) { best = s; most = n; }
+  }
+  return best;
+}
+function leadLetters(lines) {
+  lines.forEach((line, k) => {
+    const g = leadOf(line, k, S.bigSeed);
+    if (!g) return;
+    g.big = true;
+    g.size = r1(Math.max(1, g.set * S.bigSize / 100));
+    g.nom = S.size * S.bigSize / 100;
+    if (S.gaps) { for (const q of line) q.tr = q.tr0; evenGaps(line); }
+  });
+}
 const FIT_MAX = 8, PT_MAX = 1296; // a line grows to at most 8 times its size; Adobe apps stop at 1296 pt
 function fitLines(lines) {
   const ends = line => { const gs = line.filter(g => !/\s/.test(g.ch)); return gs.length ? [gs[0], gs[gs.length - 1]] : null; };
   const width = line => { const e = ends(line); return e ? e[1].x + e[1].adv - e[0].x : 0; };
   const ws = lines.map(width), target = S.wrapAt || Math.max(...ws);
+  if (S.big === 'on') {
+    // The widths with the lead letters in, worked out from the ones measured: advances and tracking scale with size.
+    const own = line => {
+      const gs = line.filter(g => !/\s/.test(g.ch)), a = line.indexOf(gs[0]), b = line.indexOf(gs[gs.length - 1]);
+      return line.slice(a, b + 1).reduce((w, g, j) => w + g.adv / g.at * g.size + (a + j < b ? g.tr / 1000 * g.size : 0), 0);
+    };
+    const before = lines.map((line, k) => { for (const g of line) g.at = g.size; return ws[k] ? own(line) : 0; });
+    leadLetters(lines);
+    lines.forEach((line, k) => { if (ws[k]) ws[k] += own(line) - before[k]; });
+  }
   const raw = new Map(lines.flat().map(g => [g, { size: g.size, nom: g.nom, jit: g.jit }]));
   S.fits = lines.map((line, k) => ws[k] > 0 ? Math.min(FIT_MAX, target / ws[k], PT_MAX / Math.max(...line.map(g => g.size))) : 1);
   const apply = () => {
@@ -2913,7 +2959,7 @@ function leftSummaries() {
   const al = { left: 'Left', center: 'Center', right: 'Right' }[S.align];
   const va = { baseline: 'Baseline', top: 'Top', middle: 'Middle', bottom: 'Bottom' }[S.valign];
   summary('sum-type', `${S.size} pt · ${S.leading}% lead${perLine() ? ' per line' : ''} · ${num(S.track)} track · ${al}` + (S.valign !== 'baseline' ? ` · ${va}` : '') +
-    (S.fit === 'on' ? ' · Fit' : '') + (S.wrap === 'fixed' ? ` · ${S.wrapW} pt wide` : S.wrap === 'canvas' ? ' · Canvas width' : ''));
+    (S.fit === 'on' ? ' · Fit' + (S.big === 'on' ? ' · Lead letter' : '') : '') + (S.wrap === 'fixed' ? ` · ${S.wrapW} pt wide` : S.wrap === 'canvas' ? ' · Canvas width' : ''));
   summary('sum-jitter', S.sizeVar || S.baseJit || S.trackJit || S.rotJit ? `±${S.sizeVar}% · ±${num(S.baseJit)} pt · ±${S.trackJit}` + (S.rotJit ? ` · ±${S.rotJit}°` : '') : 'Off');
   syncGuidesBtn();
   const pt = S.patType === 'dots' ? `${S.patCell} pt · ${S.patDot}%` : `${S.patCell} pt · ${ptTxt(S.patW)}`;
@@ -3283,7 +3329,7 @@ let jitAmt = 6;
 // Letter size: slider, number (left alone while it is typed in, unless force) and Auto. 0 = no edit.
 function syncSz(gs, force) {
   const vs = new Set(gs.map(g => g.sz)), n = $('#sel-sz-n');
-  $('#sel-sz').value = gs[0].sz || 100;
+  $('#sel-sz').value = gs[0].sz || (gs[0].big ? S.bigSize : 100); // an automatic lead letter starts at its own size
   if (force || document.activeElement !== n) { n.value = vs.size === 1 && gs[0].sz || ''; n.placeholder = vs.size === 1 ? 'Auto' : 'Mixed'; }
   $('#sel-sz-auto').disabled = !gs.some(g => g.sz);
 }
@@ -4426,13 +4472,13 @@ function loadSpecimen(src) {
 
 /* ---------------- persistence ---------------- */
 // Settings that live in the left panel, both tabs (Clear there resets these, plus the font pool's mix).
-const LEFT_KEYS = ['caseMode', 'caseAmt', 'mix', 'dist', 'wavePeriod', 'gran', 'valign', 'size', 'leading', 'leadMode', 'fit', 'sizeVar', 'baseJit',
+const LEFT_KEYS = ['caseMode', 'caseAmt', 'mix', 'dist', 'wavePeriod', 'gran', 'valign', 'size', 'leading', 'leadMode', 'fit', 'big', 'bigSize', 'bigSeed', 'sizeVar', 'baseJit',
   'trackJit', 'rotJit', 'track', 'gaps', 'match', 'align', 'wrap', 'wrapW', 'patOn', 'patType', 'patCell', 'patW', 'patCol', 'patDot',
   'regOn', 'regSize', 'regW', 'regInset', 'regCol', 'textCol', 'bgCol', 'palette', 'palSeed',
   'para', 'boxAmt', 'boxCol', 'boxSeed', 'boxStyle', 'outlineAmt', 'outlineSeed', 'strokeW']; // boxStyle: the style new boxes get
 // A letter box placed by Random letter boxes (left panel) and not colored by hand: left Clear removes it, Clear edits keeps it.
 const autoBox = v => !!(v && v.box && v.box.auto && !byHand(v.box));
-const SAVE_KEYS = ['text', 'caseMode', 'caseAmt', 'mix', 'dist', 'gran', 'valign', 'size', 'leading', 'leadMode', 'fit', 'sizeVar', 'baseJit', 'trackJit', 'rotJit', 'track', 'align', 'seed', 'match', 'wavePeriod', 'gaps',
+const SAVE_KEYS = ['text', 'caseMode', 'caseAmt', 'mix', 'dist', 'gran', 'valign', 'size', 'leading', 'leadMode', 'fit', 'big', 'bigSize', 'bigSeed', 'sizeVar', 'baseJit', 'trackJit', 'rotJit', 'track', 'align', 'seed', 'match', 'wavePeriod', 'gaps',
   'outlineAmt', 'outlineSeed', 'strokeW', 'guides', 'boxAmt', 'boxSeed', 'boxStyle', 'bandFit', 'bands', 'para', 'textCol', 'bgCol', 'guideCol', 'palette', 'palSeed', 'boxCol',
   'patOn', 'patType', 'patCell', 'patW', 'patCol', 'patDot', 'regOn', 'regSize', 'regW', 'regInset', 'regCol', 'wrap', 'wrapW'];
 // Saved state from older versions, or edited by hand: keep only well-formed decoration settings.
@@ -4470,6 +4516,9 @@ function fixDeco() {
   for (const [k, a, b] of [['regSize', 4, 60], ['regW', 0.25, 4], ['regInset', 0, 60]]) S[k] = Number.isFinite(S[k]) ? clamp(S[k], a, b) : DEFAULTS[k];
   S.regCol = hexOf(S.regCol) || DEFAULTS.regCol;
   S.fit = S.fit === 'on' ? 'on' : 'off';
+  S.big = S.big === 'on' ? 'on' : 'off';
+  S.bigSize = Number.isFinite(S.bigSize) ? clamp(S.bigSize, 150, 400) : DEFAULTS.bigSize;
+  if (!Number.isInteger(S.bigSeed) || S.bigSeed < 0) S.bigSeed = DEFAULTS.bigSeed;
   S.leadMode = S.leadMode === 'line' ? 'line' : 'even';
   if (!['off', 'canvas', 'fixed'].includes(S.wrap)) S.wrap = 'off';
   S.wrapW = Number.isFinite(S.wrapW) ? clamp(Math.round(S.wrapW), WRAP_MIN, WRAP_MAX) : DEFAULTS.wrapW;
@@ -4798,13 +4847,27 @@ async function boot() {
   bindRange('size', 'size', ptTxt);
   bindRange('leading', 'leading', v => v + '%');
   bindOpts('leadmode', 'leadMode');
+  // Lead letter needs Fit lines: greyed, with a hint, while that is off. Its settings show only while it is on.
+  const syncBig = () => {
+    const can = S.fit === 'on';
+    $('#big-l').classList.toggle('off', !can);
+    $('#big').classList.toggle('off', !can);
+    for (const b of $$('#big button')) b.disabled = !can;
+    $('#big-hint').hidden = can;
+    $('#big-more').hidden = !can || S.big !== 'on';
+  };
   // Turning Fit lines on by hand also sets Leading to Per line, in the same undo step.
   let fitHand = false;
   $('#fit').addEventListener('click', () => { fitHand = S.fit !== 'on'; }, true);
   bindOpts('fit', 'fit', () => {
     if (fitHand && S.fit === 'on') { fitHand = false; S.leadMode = 'line'; press('#leadmode', 'line'); }
     fitHand = false;
+    syncBig();
   });
+  bindOpts('big', 'big', () => syncBig());
+  bindRange('big-size', 'bigSize', v => v + '%');
+  $('#big-re').onclick = () => { record(); S.bigSeed = newLeadSeed(); render(); save(); };
+  syncBig();
   bindRange('sizevar', 'sizeVar', v => '±' + v + '%');
   bindRange('basejit', 'baseJit', v => '±' + v + ' pt');
   bindRange('trackjit', 'trackJit', v => '±' + v + TRACK_UNIT_SHORT);
