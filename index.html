@@ -1077,6 +1077,8 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
     var c = chars[k], cc = c.contents;
     // Per line: a line takes the largest leading in it, so the return that ends it gets the line's leading too.
     if (cc === '\r' || cc === '\n' || cc === '\u0003') { if (D.ly) c.characterAttributes.leading = leadOf(at); at++; continue; }
+    // ind: a line that starts with a rotated letter moves back by the room Illustrator adds before it.
+    if (D.ind && D.ind[lineOf[j]] && (j === 0 || lineOf[j - 1] !== lineOf[j])) c.paragraphAttributes.leftIndent = D.ind[lineOf[j]];
     at = lineOf[j];
     var g = flat[j++], ca = c.characterAttributes;
     if (D.ly) ca.leading = leadOf(at);
@@ -1089,10 +1091,15 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
     else if (g[7] != null) ca.fillColor = col(g[7]);
   }
 
+  // On the artboard: the frame (the background, or the page of a Per line export) is centred, so a new document's
+  // artboard is exactly the frame; without one, the text itself is.
+  var an = tf.anchor, fx = D.align == 'center' ? 0.5 : (D.align == 'right' ? 1 : 0);
   try {
     var ab = doc.artboards[doc.artboards.getActiveArtboardIndex()].artboardRect;
-    var gb = tf.geometricBounds;
-    tf.translate((ab[0] + ab[2]) / 2 - (gb[0] + gb[2]) / 2, (ab[1] + ab[3]) / 2 - (gb[1] + gb[3]) / 2);
+    var gb = tf.geometricBounds, mid = [(gb[0] + gb[2]) / 2, (gb[1] + gb[3]) / 2];
+    if (D.bg) mid = pt((D.bg.p[0][0] + D.bg.p[2][0]) / 2, (D.bg.p[0][1] + D.bg.p[2][1]) / 2, D.bg.k);
+    else if (D.ly) mid = pt(D.w / 2 - D.m, D.h / 2 - D.fy, 0);
+    tf.translate((ab[0] + ab[2]) / 2 - mid[0], (ab[1] + ab[3]) / 2 - mid[1]);
   } catch (e) {}
   tf.name = 'Mixweight';
   var textL = layer('Mixweight text');
@@ -1100,7 +1107,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
 
   // Boxes and guides. Their numbers are x from the text block's left edge and y down from line k's baseline;
   // the anchor is the start of the first baseline, and the block's left edge sits align × width to its left.
-  var an = tf.anchor, fx = D.align == 'center' ? 0.5 : (D.align == 'right' ? 1 : 0);
+  an = tf.anchor;
   function pt(x, y, k) { return [an[0] - fx * D.W + x, an[1] - yOf(k) - y]; }
   function path(into, sh) {
     var pa = into.pathItems.add();
@@ -4071,6 +4078,29 @@ function spaceEm(st) {
   return mctx.measureText(' ').width / 200;
 }
 
+// Illustrator gives a rotated letter the width of its turned em box (advance × 1 em) and centres the letter in it, which
+// pushes the rest of the line along. Tracking takes that back: half on the letter before, half on the letter itself.
+// tr: the line's trackings; ind: the line's indent, for a rotated first letter. null when nothing is rotated.
+function rotTracking(line) {
+  if (!line.some(g => g.rot)) return null;
+  const tr = line.map(g => g.tr);
+  let ind = 0;
+  line.forEach((g, q) => {
+    if (!g.rot) return;
+    const a = g.rot * Math.PI / 180, w = g.adv;
+    const half = (w * Math.abs(Math.cos(a)) + g.size * Math.abs(Math.sin(a)) - w) / 2;
+    let own = half;
+    if (q) {
+      // Illustrator's tracking stops at -1000; what the letter before can't take goes on this one.
+      const pr = line[q - 1], t = Math.max(-1000, Math.round(tr[q - 1] - half / pr.size * 1000));
+      own += half - (tr[q - 1] - t) * pr.size / 1000;
+      tr[q - 1] = t;
+    } else ind = r2(-half);
+    tr[q] = Math.max(-1000, Math.round(tr[q] - own / g.size * 1000));
+  });
+  return { tr, ind };
+}
+
 // What the scripts need. Shapes and guides are in block coordinates (see decoShapes) with the letter they hang on:
 // j is its index among the exported letters, ox its x, so InDesign can place them on its own composed letters.
 function buildData(app) {
@@ -4088,11 +4118,13 @@ function buildData(app) {
   // A letter's color; left out for black, so an export without color is the same as before.
   const tc = g => { const c = g.col || S.textCol; return c === '#000000' ? undefined : xcol(c); };
   const sp = [];
-  const lines = S.lines.map(line => {
-    const runs = [];
-    for (const g of line) {
+  const ind = [];
+  const lines = S.lines.map((line, k) => {
+    const runs = [], fix = app === 'ai' ? rotTracking(line) : null;
+    if (fix) ind[k] = fix.ind;
+    for (const [q, g] of line.entries()) {
       const f = fi(g.st);
-      let ch = g.ch, tr = g.tr, rot = g.rot, sw = g.sw;
+      let ch = g.ch, tr = fix ? fix.tr[q] : g.tr, rot = g.rot, sw = g.sw;
       if (own(g)) {
         const P = pivotOf(g);
         sp.push({ ch: g.ch, f, size: g.size, bs: g.bs, tr: g.tr, rot: g.rot, sw: g.sw, c: tc(g), k: g.k, x: r2(g.x), px: r2(P[0]), py: r2(P[1]) });
@@ -4132,6 +4164,7 @@ function buildData(app) {
     D.fy = r2(lb[0] - f.y);
     Object.assign(D, { m: side, w: tw + side * 2, h: f.h });
   }
+  if (ind.some(v => v)) D.ind = S.lines.map((_, k) => ind[k] || 0);
   if (S.guideCol !== DEFAULTS.guideCol) D.gc = xcol(S.guideCol);
   // Background: the frame (text block plus margin) as a rectangle, hung on the first letter like the boxes.
   const g0 = flat[0];
