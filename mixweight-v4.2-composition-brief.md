@@ -123,6 +123,6 @@ Merge `main` into `beta` as that brief describes. Expect conflicts in `compute()
 
 - [x] 1 Letter size
 - [x] 2a Leading per line: canvas and PNG
-- [ ] 2b Leading per line: export templates (owner's Adobe test)
+- [x] 2b Leading per line: export templates (built; the owner's Adobe test is still to do)
 - [ ] 3 Fit lines
 - [ ] 4 Lead letter
