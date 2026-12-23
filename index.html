@@ -279,6 +279,11 @@ textarea:focus { background: var(--g2); outline: none; }
 .tag { display: grid; justify-items: start; gap: 1px; font: 11px/15px var(--ui); text-transform: uppercase; color: var(--ink); }
 .u { text-transform: none; } /* units stay lowercase (pt, em) inside the all-caps panels */
 .tag > span { background: var(--tag); padding: 0 3px 0 2px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 1.5px; white-space: nowrap; }
+/* Labels: the same tag fixed next to a letter, in the text's own pt. Drawn over the text, under the selection marks. */
+.labels { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+.labels .tag { position: absolute; width: max-content; pointer-events: auto; cursor: move; touch-action: none; user-select: none; -webkit-user-select: none; }
+.labels .tag.sel > span { background: #b8b8b8; }
+.sheet.adjusting .labels .tag.sel > span { background: var(--tag); }
 #hovtag { position: fixed; z-index: 70; pointer-events: none; }
 
 /* Right panel: the selected letters only. With nothing selected (or closed by hand) it folds to a 36px strip. */
@@ -712,14 +717,14 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
       <span class="corner bl" id="c-bl"></span>
       <span class="corner br" id="c-br">⌘Z undo · R reroll · Esc deselect</span>
       <div class="stage" id="stage">
-        <div class="sheet" id="sheet"><svg class="deco" id="deco" aria-hidden="true"></svg><div id="out"></div><svg class="selmarks" id="selmarks" aria-hidden="true"></svg><svg class="wrapmarks" id="wrapmarks" aria-hidden="true"></svg><div class="wrap-h" id="wrap-h" hidden></div></div>
+        <div class="sheet" id="sheet"><svg class="deco" id="deco" aria-hidden="true"></svg><div id="out"></div><div class="labels" id="labels"></div><svg class="selmarks" id="selmarks" aria-hidden="true"></svg><svg class="wrapmarks" id="wrapmarks" aria-hidden="true"></svg><div class="wrap-h" id="wrap-h" hidden></div></div>
       </div>
     </div>
   </main>
 
   <button type="button" class="strip" id="side-strip" title="Open the selection panel" aria-label="Open the selection panel" aria-controls="side"><span>‹</span><span class="vl">Selection</span></button>
   <aside class="side" id="side" aria-label="Selection" hidden>
-    <div class="side-h"><span id="side-title">Selection</span><span class="grp"><button class="tbtn" type="button" id="clear-ov" title="Remove every edit made on selected letters: font, weight, size, align, case, rotation, fill, color, letter boxes and bands. Left-panel settings stay, including the paragraph band, random outline and the boxes Random letter boxes placed. ⌘Z brings them back.">Clear edits</button><button class="tbtn" type="button" id="side-close" aria-label="Close the right panel">Close ›</button></span></div>
+    <div class="side-h"><span id="side-title">Selection</span><span class="grp"><button class="tbtn" type="button" id="clear-ov" title="Remove every edit made on selected letters: font, weight, size, align, case, rotation, fill, color, labels, letter boxes and bands. Left-panel settings stay, including the paragraph band, random outline and the boxes Random letter boxes placed. ⌘Z brings them back.">Clear edits</button><button class="tbtn" type="button" id="side-close" aria-label="Close the right panel">Close ›</button></span></div>
 
     <div id="side-sel">
       <section class="cell">
@@ -773,6 +778,23 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
         <div class="ctl" id="sel-sw-wrap"><label for="sel-sw">Stroke</label><output id="sel-sw-o"></output><input type="range" id="sel-sw" min="0.25" max="8" step="0.25"></div>
         <div class="colc" id="col-sel" data-label="Color"></div>
         <div class="btns"><button class="btn sm" type="button" id="col-sel-auto">Use text color</button></div>
+      </section>
+
+      <section class="cell">
+        <div class="cell-h"><span>Label</span><span class="r" id="sel-lab-r"></span></div>
+        <div class="row"><span class="lab">Labels</span><span class="btns"><button class="btn sm" type="button" id="lab-add">Add</button><button class="btn sm" type="button" id="lab-rm">Remove</button></span></div>
+        <div id="lab-more">
+          <div class="ctl"><label>Lines</label><output></output></div>
+          <div class="opts" id="lab-lines" role="group" aria-label="Lines in the label">
+            <button type="button" data-v="0">Font</button>
+            <button type="button" data-v="1">Style</button>
+            <button type="button" data-v="2">Size</button>
+            <button type="button" data-v="3">Shift</button>
+            <button type="button" data-v="4">Track</button>
+          </div>
+        </div>
+        <div class="btns"><button class="btn sm" type="button" id="lab-place" title="Put the selected letters' labels back where they fit best">Auto place</button><button class="btn sm" type="button" id="lab-rm-all">Remove all labels</button></div>
+        <p class="hint">A label shows the letter's font, style, size, shift and tracking next to it. Drag it anywhere; it follows its letter. On the canvas and in the PNG, not in the .jsx.</p>
       </section>
 
       <section class="cell">
@@ -893,14 +915,15 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
       <section><h4>Width</h4><p><b>Width</b> in the Type group wraps long lines at spaces. While it is on, a light dashed line on the canvas shows the paragraph width. <b>Canvas</b> wraps at the width of the canvas at 100% zoom, so it follows the window and the panels but not zoom; <b>Fixed</b> wraps at the width you set, the same on every screen. Drag the small handle at the edge of the text to set a Fixed width. A word longer than the width breaks between letters, and the space at a break is dropped; returns still break as before. <b>Off</b> breaks only at returns. Wrapped lines are real lines: letter align, even gaps, bands, Height Line and the paragraph band follow them, and the .jsx gets one line of point text per wrapped line, not an area text box. A specimen saved with Canvas keeps the width it wrapped at and loads as Fixed. Rotated or jittered letters can reach a little past the width: the canvas then draws the edge and hatches the part that sticks out, never in the PNG or the .jsx. When a Fixed width you set (by the handle or the slider) runs past the canvas, a dialog offers <b>Fit to canvas</b>, which switches Width back to Canvas. <button type="button" class="tbtn" id="wrap-note-on">Show the width reminders again</button></p></section>
       <section><h4>Letter align</h4><p>Top, middle and bottom alignment are written as baseline shift values. If you change a letter or its font afterwards, export again to re-align.</p></section>
       <section><h4>Group titles</h4><p>Click a group title in the left panel to fold the group to its title row (▸) or open it again (▾); each group remembers its own state. Folding Font pool hides every family; a family's name folds that family to one row, which still shows its share of mix. The left panel has two tabs: <b>Type</b> (font pool, text, mix, type with letter align, jitter) and <b>Style</b> (look, color, paragraph band, random letter boxes, pattern, registration marks, random outline). On a first visit Jitter and the palette list start folded; once you fold or open them yourself, your choice stays. Paragraph band, Pattern and Registration marks show only Off / On until you switch them on. The right side of each title row sums up what the group is set to, and follows every change; hover it for the full text if it is cut short. Groups with a short note have a <b>?</b> next to their title: click it to show the note, again to hide it. <b>Clear</b>, next to the tabs, sets everything in the left panel (both tabs) back to its default, including the style new boxes and bands get, and removes the boxes Random letter boxes placed; your text, fonts, seed, guides and right-panel edits stay.</p></section>
-      <section><h4>Right panel</h4><p>Selecting letters opens it with their font, size, shift and tracking at the top, then weight, <b>size</b>, align, <b>rotation</b>, <b>fill</b> and <b>boxes</b>. With nothing selected it folds to a narrow <b>Selection</b> strip on the right edge, and the canvas takes the room; deselecting folds it again. Close › folds it while letters stay selected, until you select other letters; the strip's ‹ opens it. <b>Fill</b> sets selected letters Solid or Outline; Stroke sets the weight of the selected outline letters and is greyed while none is selected. While Random outline is on, a third choice, Random, hands the letters back to it. Settings for the whole text are in the left panel's <b>Style</b> tab: Random outline (with Stroke), the Paragraph band and Random letter boxes. Clear edits removes what you set on selected letters, and bands; the left panel's Clear resets the left panel's settings and removes the boxes Random letter boxes placed. A drag that starts on empty canvas selects the letters it sweeps over. The panel keeps its place: selecting other letters, or deselecting and reselecting, brings back the group you were using. <b>Hover info</b> in the bar above the canvas switches the hover tag on and off.</p></section>
+      <section><h4>Right panel</h4><p>Selecting letters opens it with their font, size, shift and tracking at the top, then weight, <b>size</b>, align, <b>rotation</b>, <b>fill</b>, <b>labels</b> and <b>boxes</b>. With nothing selected it folds to a narrow <b>Selection</b> strip on the right edge, and the canvas takes the room; deselecting folds it again. Close › folds it while letters stay selected, until you select other letters; the strip's ‹ opens it. <b>Fill</b> sets selected letters Solid or Outline; Stroke sets the weight of the selected outline letters and is greyed while none is selected. While Random outline is on, a third choice, Random, hands the letters back to it. Settings for the whole text are in the left panel's <b>Style</b> tab: Random outline (with Stroke), the Paragraph band and Random letter boxes. Clear edits removes what you set on selected letters, and bands; the left panel's Clear resets the left panel's settings and removes the boxes Random letter boxes placed. A drag that starts on empty canvas selects the letters it sweeps over. The panel keeps its place: selecting other letters, or deselecting and reselecting, brings back the group you were using. <b>Hover info</b> in the bar above the canvas switches the hover tag on and off.</p></section>
+      <section><h4>Labels</h4><p>A label is the hover tag, fixed next to a letter. Select letters and press <b>Add</b> under Label in the right panel; each selected letter gets one, placed where it covers the least. <b>Lines</b> switches the font, style, size, shift and tracking lines on or off for the selected letters. <b>Drag</b> a label anywhere: it keeps that distance from its letter, so it follows when the text or layout changes, and its values always show the letter as it is now. Click a label to select its letter; pointing at a label marks the letter it belongs to. <b>Auto place</b> puts the selected letters' labels back; Remove takes them off the selection, Remove all labels off the whole text. Labels are drawn above the text, at one size (11 pt). They are part of the PNG when <b>Include labels</b> is ticked there, and of a specimen; the area behind the text grows to hold a label dragged past its edge. The .jsx export leaves labels out.</p></section>
       <section><h4>Boxes</h4><p>Letter boxes follow each letter's ink, size and shift, and turn with it. A band runs under the selection, as tall as its tallest letter or stepping with each one; the paragraph band does the same for every line. There are two <b>Box style</b> editors. The one in the left panel, folded under Random letter boxes, styles the whole text: the paragraph band, or every letter box (Paragraph band / Letter boxes). The one in the right panel styles the boxes and bands on the selected letters. A letter box you styled in the right panel, or whose fill you set by hand, keeps its style: the left editor and Reroll boxes leave it alone; Clear edits removes it. In Box style, Expand X and Y make a box wider or taller than the ink (negative values make it smaller), and Move X and Y shift it right and up (all four snap to 0 when you drag close to the tick at 0); a rotated letter's box moves along the letter's own axes. Letter boxes also have <b>Height</b> (Glyph: the letter's own ink; Line: as tall as the line's tallest letter) and <b>Width</b> (Glyph: the letter as set, without tracking; Advance: up to the next letter, so neighbouring boxes touch). Line + Advance makes a grid of columns. A letter can have a letter box and a band at once: when the selection has both, Box style shows <b>Letter boxes / Band</b> to pick which one its controls change (Add letter boxes and Add band switch to what they just added). With <b>Each corner</b>, the four corners sit in a grid laid out like the box: type a radius, or drag the small corner icon sideways, and pick Round, Bevel or Inverse under it. They export under the text as vector shapes: InDesign rectangles keep live corner options, Illustrator and Photoshop get the exact path.</p></section>
       <section><h4>Color</h4><p>Box fill, box stroke and the background also take <b>No color</b>: the crossed-out swatch after the hex field (or type none). A box with no fill shows only its stroke; a background with no color leaves the PNG transparent. In the .jsx export a box with no fill keeps just its stroke (no fill in Illustrator and InDesign, a shape layer with its fill switched off in Photoshop); a box with neither fill nor stroke is left out. The <b>Color</b> group in the left panel's Style tab sets the <b>text</b> and <b>background</b> colors for the whole design, as RGB hex: click the big swatch for the system picker, type a hex value and press Enter, or click a small swatch (the current color's swatch is outlined). The row under each color holds the last eight colors used; with a palette active, a row of the palette's colors sits above it, under every color control. A <b>palette</b> sets text and background in one click, and the box and band fill too when it has a block color. Click the active palette again to roll a new color match from its colors (text that stays readable on the background, and a block color that shows on it); ⌘Z goes back. The palette list starts as a row of chips; open it with the arrow next to Palettes to see the names, and Mixweight remembers your choice. Black on white goes back to the start. Selected letters get their own color under Fill in the right panel (Use text color removes it); outline letters stroke in their color. Box style has Fill and Stroke colors and a <b>blend</b> mode (Normal, Multiply, Screen, Overlay, Difference), which mixes a box with the background and the boxes under it, never with the text. The background fills the text block plus a margin, the same area the PNG crops to. The guidelines' color is under <b>Guides</b> in the bar above the canvas. Random letter boxes have a <b>Box color</b>: Single gives every box its own fill; From palette gives each randomly placed box a color from the active palette's block and extra colors, picked by the seed, so Reroll boxes changes placement and colors together. A box whose fill you set by hand keeps it, and Reroll leaves it in place. From palette needs a palette with a block color. Everything exports: text color per letter, RGB fills and strokes (neutral greys stay greys, a Black tint in InDesign), blend modes, and the guideline color. A background that isn't white becomes a rectangle at the very back, named Mixweight background, on its own layer (Illustrator, InDesign) or as the bottom shape layer (Photoshop). InDesign adds each RGB color as a swatch named Mixweight #RRGGBB.</p></section>
       <section><h4>Outline and rotation</h4><p>Outline letters export as live text with no fill and a stroke in the letter's color; rotation as character rotation, about the centre of the em box. Photoshop can do neither per letter inside one type layer, so those letters become their own type layers (outline as a layer-style stroke) and the main layer keeps a space of the same width.</p></section>
       <section><h4>Guidelines</h4><p>Baseline, x-height, cap height and ascender of the base style at the set size (with Fit lines, at each line's own). Tick Include in export under <b>Guides</b> (the bar above the canvas) to export them as plain lines on their own layer or group, named Mixweight guidelines.</p></section>
       <section><h4>Guides and Decoration</h4><p><b>Guides</b> in the bar above the canvas opens the guidelines: baseline, x-height, cap height and ascender of the base style, each on its own switch, their color, and Include in export. It reads On while any guideline shows; click outside or press Esc to close it. The <b>Pattern</b> and <b>Registration marks</b> groups are in the left panel's Style tab; each shows just Off / On until you switch it on. The <b>pattern</b> (Grid, Dots, Crosses, Lines, Diagonal) is drawn behind the boxes and the text, in the text block plus a margin, the area the PNG crops to; cells start at that area's top-left corner. Cell size runs from 2 to 120 pt. Dots have a Dot size as a share of the cell (100% and neighbouring dots touch), so they stay visible at any cell size; the other types have a Line weight. Box blend modes mix with it. <b>Registration marks</b> are crosshairs at the four corners of that same area: Size, Line weight, Inset (how far in from each corner) and Color; on a small area they stop at the middle. Pattern and marks show on the canvas and in the PNG (always inside it). They export to the .jsx as editable vectors on their own layers (Mixweight pattern, Mixweight marks); a pattern with more than 4000 pieces is too fine and is left out of the .jsx (make the Cell size larger, or use PNG).</p></section>
       <section><h4>Layers</h4><p>The .jsx puts each part on its own layer, bottom to top: Mixweight background, Mixweight pattern, Mixweight boxes, Mixweight marks, Mixweight text, Mixweight guidelines (Illustrator and InDesign layers; Photoshop shape layers, with the text layers in a Mixweight text group). Exporting again into the same document reuses those layers. Only the parts you use are made.</p></section>
-      <section><h4>PNG</h4><p><b>PNG</b> in the top bar saves a picture of the text and its boxes exactly as on the canvas, cropped to the text block plus a margin (more where a letter you made bigger sticks out), without selection marks, hover or zoom. Pick the scale (1× is one pixel per point), a transparent background, and whether the guidelines that are switched on come along (separate from Include in export). Download it, or copy it to the clipboard; if the browser won't copy, it downloads instead. It is a flat image, not editable text. Chrome or Edge.</p></section>
+      <section><h4>PNG</h4><p><b>PNG</b> in the top bar saves a picture of the text and its boxes exactly as on the canvas, cropped to the text block plus a margin (more where a letter you made bigger sticks out), without selection marks, hover or zoom. Pick the scale (1× is one pixel per point), a transparent background, and whether the guidelines that are switched on come along (separate from Include in export), and whether labels do. Download it, or copy it to the clipboard; if the browser won't copy, it downloads instead. It is a flat image, not editable text. Chrome or Edge.</p></section>
     </div>
     <footer><span></span><button class="btn solid" value="close">Close</button></footer>
   </form>
@@ -943,6 +966,7 @@ body.resizing, body.resizing * { cursor: col-resize !important; user-select: non
         </div></div>
         <label class="chk"><input type="checkbox" id="png-transparent"> Transparent background</label>
         <label class="chk"><input type="checkbox" id="png-guides"> Include guidelines</label>
+        <label class="chk"><input type="checkbox" id="png-labels"> Include labels</label>
       </div>
       <p class="hint">The text block and its boxes plus a margin, as on the canvas. Selection marks, hover and zoom are left out. 1× is one pixel per point. With a transparent background, blend modes have nothing under them and look like Normal.</p>
       <div class="btns">
@@ -1762,7 +1786,7 @@ const DEFAULTS = {
   guides: { base: false, x: false, cap: false, asc: false },
   hoverInfo: true,
   expAsk: '', // export: '' asks each time; 'howto' or 'script' once Stop asking is ticked
-  png: { scale: 2, transparent: false, guides: false }, // the PNG dialog's last choices
+  png: { scale: 2, transparent: false, guides: false, labels: true }, // the PNG dialog's last choices
   panelW: { l: 320, r: 300 }, // panel widths in px; view state, not in undo
   collapsed: new Set(), // family names whose style list is folded; view state, not in undo
   groupsClosed: new Set(), // left-panel groups folded to their title row, by title; view state, not in undo
@@ -2302,7 +2326,7 @@ function render() {
   out.style.color = S.textCol;
   if (!S.styles.size) {
     out.innerHTML = '<p class="placeholder">Add fonts to start: Installed fonts in the top bar, or drop font files on the page.</p>';
-    S.lb = []; deco.replaceChildren(); S.wrapAt = 0; drawWrap();
+    S.lb = []; deco.replaceChildren(); $('#labels').replaceChildren(); S.wrapAt = 0; drawWrap();
     corners(); renderInspector(); return;
   }
   paintLines(lines);
@@ -2327,6 +2351,7 @@ function render() {
   }
   if (S.fit === 'on') fitLines(lines);
   drawDeco();
+  drawLabels();
   drawSelMarks();
   drawWrap();
   corners();
@@ -2812,7 +2837,8 @@ function drawSelMarks() {
 // The frame: the text block plus the export margin, in block coordinates. The background fills it, the PNG crops
 // to it. A letter made bigger (by hand, or by Fit lines) that reaches out of the block pushes that side out, so its ink keeps the
 // margin too; so do letters aligned to it (top / middle / bottom), which move with it. Whole pt, to stay crisp.
-function frame() {
+// withLabels (canvas and PNG, never the .jsx): a label dragged past the edge pushes that side out as well.
+function frame(withLabels) {
   const { tw, th } = measure(), m = exportMargin(), grown = g => g.size > g.size0;
   let l = 0, t = 0, r = 0, b = 0;
   for (const line of S.lines) {
@@ -2824,12 +2850,21 @@ function frame() {
       r = Math.max(r, Math.ceil(q.x1 + o - tw)); b = Math.max(b, Math.ceil(q.y1 + o - th));
     }
   }
+  if (withLabels) for (const q of labelRects().values()) {
+    l = Math.max(l, Math.ceil(LAB_EDGE - m - q.x0)); t = Math.max(t, Math.ceil(LAB_EDGE - m - q.y0));
+    r = Math.max(r, Math.ceil(q.x1 + LAB_EDGE - m - tw)); b = Math.max(b, Math.ceil(q.y1 + LAB_EDGE - m - th));
+  }
   return { x: -m - l, y: -m - t, w: tw + m * 2 + l + r, h: th + m * 2 + t + b, m };
 }
-// Room the frame takes around the text block on the canvas: all of it when it shows, else only what big letters need.
+// Room the frame takes around the text block on the canvas: all of it when it shows, else only what big letters and labels need.
 function frameRoom() {
-  const f = frame(), { tw, th } = measure(), m = frameShown() ? 0 : f.m;
-  return { t: -f.y - m, r: f.w + f.x - tw - m, b: f.h + f.y - th - m, l: -f.x - m };
+  const shown = frameShown(), f = frame(shown), { tw, th } = measure(), m = shown ? 0 : f.m;
+  const o = { t: -f.y - m, r: f.w + f.x - tw - m, b: f.h + f.y - th - m, l: -f.x - m };
+  if (!shown) for (const q of labelRects().values()) {
+    o.t = Math.max(o.t, Math.ceil(-q.y0)); o.l = Math.max(o.l, Math.ceil(-q.x0));
+    o.r = Math.max(o.r, Math.ceil(q.x1 - tw)); o.b = Math.max(o.b, Math.ceil(q.y1 - th));
+  }
+  return o;
 }
 const hasBg = () => S.bgCol !== '#ffffff' && S.bgCol !== 'none'; // 'none': no background, a transparent PNG
 const frameShown = () => hasBg() || S.patOn === 'on' || S.regOn === 'on';
@@ -2894,9 +2929,8 @@ function patternDef(f) {
 // Background, boxes and guides as SVG markup in block coordinates, shared by the canvas and the PNG export.
 // Boxes blend with what is under them in this SVG (background, other boxes), never with the text above it.
 // On the canvas guides take the .gd class (a hairline at any zoom); in the PNG they are plain 0.75 pt lines.
-function decoMarkup(png, withGuides, withBg) {
+function decoMarkup(png, withGuides, withBg, f) {
   let s = '';
-  const f = frame();
   if (withBg && S.bgCol !== 'none') s += `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${S.bgCol}"/>`;
   if (S.patOn === 'on') s += patternDef(f) + `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="url(#mw-pat)"/>`;
   for (const sh of decoShapes()) {
@@ -2917,7 +2951,7 @@ function decoMarkup(png, withGuides, withBg) {
 function drawDeco() {
   deco.setAttribute('width', Math.ceil(S.W || 0));
   deco.setAttribute('height', Math.ceil(out.getBoundingClientRect().height / (S.zoom || 1)));
-  deco.innerHTML = decoMarkup(false, true, true);
+  deco.innerHTML = decoMarkup(false, true, true, frame(true));
   // A colored frame gets room around it on the canvas, the same margin the exports use; big letters get theirs.
   const f = frameRoom();
   $('#sheet').style.margin = f.t || f.r || f.b || f.l ? `${f.t}px ${f.r}px ${f.b}px ${f.l}px` : '';
@@ -2981,6 +3015,7 @@ function leftSummaries() {
 const glyphList = () => S.lines.flat();
 function paintSelection() {
   for (const sp of out.querySelectorAll('.g')) sp.classList.toggle('sel', S.sel.has(+sp.dataset.i));
+  for (const t of $('#labels').children) t.classList.toggle('sel', S.sel.has(+t.dataset.i));
   drawSelMarks();
   // A new selection (from none, or with none of the letters selected before) opens the right panel; deselecting
   // closes it. Closed by hand, it stays closed until the next new selection. Not mid-drag: opening narrows the
@@ -3229,7 +3264,7 @@ function setupTyping() {
   };
   // While typing: clicks and drags in the text move the caret and select; outside the text block they stop typing.
   $('#stage').addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || e.target.closest('#labels')) return; // a label ends typing itself
     // Blank text: nothing to select, so a single click on the canvas starts typing.
     if (!TY.on && !S.text.trim() && S.styles.size && !e.target.closest('#wrap-h') && !(e.target.closest('.stage') && e.offsetX > e.target.clientWidth)) {
       e.preventDefault(); e.stopImmediatePropagation(); dragging = false;
@@ -3322,6 +3357,122 @@ function refreshHover() {
   placeTag();
 }
 
+/* ---------------- labels ---------------- */
+// The hover tag fixed next to a letter: override lab = { x, y, on }. x, y: the label's top-left corner from the centre
+// of the letter's em box, in pt, so it follows its letter; on: one bit per tagRows() line. Canvas and PNG only.
+const LAB_ALL = 31, LAB_MAX = 5000, LAB_PT = 11, LAB_LH = 15, LAB_EDGE = 12; // LAB_EDGE: least room between a label and the frame
+const labFont = () => getComputedStyle(document.body).fontFamily;
+const normLab = v => v && typeof v === 'object' && Number.isFinite(v.x) && Number.isFinite(v.y)
+  ? { x: r1(clamp(v.x, -LAB_MAX, LAB_MAX)), y: r1(clamp(v.y, -LAB_MAX, LAB_MAX)), on: Number.isInteger(v.on) && v.on & LAB_ALL || LAB_ALL } : null;
+const labRows = (g, on) => tagRows([g]).filter((_, k) => on >> k & 1);
+const labAnchor = g => { const P = pivotOf(g); return [P[0], P[1] + S.lb[g.k]]; };
+// A label's size, measured like the tag's CSS but off the page, so it never depends on the zoom.
+function labSize(rows) {
+  mctx.font = `${LAB_PT}px ${labFont()}`;
+  if ('fontStretch' in mctx) mctx.fontStretch = 'normal';
+  const w = t => mctx.measureText(String(t).split(/(\bpt\b|\/1000 em)/).map((x, i) => i % 2 ? x : x.toUpperCase()).join('')).width;
+  return [Math.ceil(Math.max(...rows.map(w))) + 5, rows.length * (LAB_LH + 1) - 1];
+}
+const labeled = () => S.lb && S.lb.length ? glyphList().filter(g => g.x != null && ovOf(g).lab) : [];
+// Where a label is drawn: on whole pt, so its small type stays crisp.
+const labPos = (g, lab) => labAnchor(g).map((v, k) => Math.round(v + (k ? lab.y : lab.x)));
+function labRect(g, lab) {
+  const [x0, y0] = labPos(g, lab), [w, h] = labSize(labRows(g, lab.on));
+  return { x0, y0, x1: x0 + w, y1: y0 + h };
+}
+const labelRects = () => new Map(labeled().map(g => [g.i, labRect(g, ovOf(g).lab)]));
+function drawLabels() {
+  $('#labels').replaceChildren(...labeled().map(g => {
+    const el = document.createElement('div'), { lab } = ovOf(g), [x, y] = labPos(g, lab);
+    el.className = 'tag' + (S.sel.has(g.i) ? ' sel' : '');
+    el.dataset.i = g.i;
+    fillTag(el, labRows(g, lab.on));
+    Object.assign(el.style, { left: x + 'px', top: y + 'px' });
+    return el;
+  }));
+}
+// Where new labels go: near their letter, clear of the other labels, over as little ink as possible, inside the frame.
+function placeLabels(gs) {
+  const mine = new Set(gs.map(g => g.i)), taken = [...labelRects()].filter(([i]) => !mine.has(i)).map(([, q]) => q);
+  const inks = glyphList().map(g => [g.i, inkRect(g)]).filter(e => e[1]), f = frame();
+  const over = (a, b, p) => Math.max(0, Math.min(a.x1, b.x1 + p) - Math.max(a.x0, b.x0 - p)) * Math.max(0, Math.min(a.y1, b.y1 + p) - Math.max(a.y0, b.y0 - p));
+  for (const g of gs) {
+    const on = (ovOf(g).lab || {}).on || LAB_ALL, [w, h] = labSize(labRows(g, on)), A = labAnchor(g);
+    const q = inkRect(g) || { x0: g.x, x1: g.x + g.adv, y0: A[1], y1: A[1] }, near = { x0: q.x0 - 2 * w, x1: q.x1 + 2 * w, y0: q.y0 - 4 * h, y1: q.y1 + 4 * h };
+    const T = taken.filter(t => over(near, t, 4)), I = inks.filter(e => over(near, e[1], 3));
+    let best = null, low = Infinity;
+    for (let y = q.y0 - 3 * h; y <= q.y1 + 2 * h; y += 6) for (let x = q.x0 - 1.5 * w; x <= q.x1 + w / 2; x += 6) {
+      const r = { x0: x, y0: y, x1: x + w, y1: y + h };
+      const gap = Math.hypot(Math.max(0, r.x0 - q.x1, q.x0 - r.x1), Math.max(0, r.y0 - q.y1, q.y0 - r.y1));
+      let c = gap * 12 + gap * gap * 0.15 + Math.abs(x - q.x0) * 2;
+      c += 10 * (Math.max(0, f.x + LAB_EDGE - r.x0) + Math.max(0, r.x1 + LAB_EDGE - f.x - f.w) + Math.max(0, f.y + LAB_EDGE - r.y0) + Math.max(0, r.y1 + LAB_EDGE - f.y - f.h));
+      if (c >= low) continue;
+      for (const [i, k] of I) { const o = over(r, k, 3); if (o) c += o * (i === g.i ? 3 : 1.2) + 2500 * o / ((k.x1 - k.x0 + 6) * (k.y1 - k.y0 + 6)); }
+      for (const t of T) { const o = over(r, t, 4); if (o) c += 5000 + o * 20; }
+      if (c < low) { low = c; best = r; }
+    }
+    ovFor(g.i).lab = normLab({ x: best.x0 - A[0], y: best.y0 - A[1], on });
+    taken.push(best);
+  }
+}
+function syncLab(gs) {
+  const ls = gs.map(g => ovOf(g).lab).filter(Boolean), n = ls.length;
+  $('#sel-lab-r').textContent = n ? `${n} label${n > 1 ? 's' : ''}` : 'None';
+  $('#lab-add').disabled = n === gs.length;
+  $('#lab-rm').disabled = $('#lab-place').disabled = !n;
+  $('#lab-rm-all').disabled = ![...S.overrides.values()].some(v => v.lab);
+  $('#lab-more').hidden = !n;
+  for (const b of $$('#lab-lines button')) {
+    const k = 1 << b.dataset.v, c = ls.filter(l => l.on & k).length;
+    b.setAttribute('aria-pressed', c === n ? 'true' : c ? 'mixed' : 'false');
+    b.disabled = ls.some(l => l.on === k); // a label keeps at least one line
+  }
+}
+function setupLabels() {
+  const host = $('#labels'), done = () => { render(); save(); if (zoomFit) requestAnimationFrame(fitZoom); };
+  const each = fn => { record(); for (const g of selectedGlyphs()) if (ovOf(g).lab) { fn(ovFor(g.i)); cleanOv(g.i); } done(); };
+  $('#lab-add').onclick = () => { record(); placeLabels(selectedGlyphs().filter(g => !ovOf(g).lab)); done(); };
+  $('#lab-rm').onclick = () => each(v => { delete v.lab; });
+  $('#lab-place').onclick = () => { record(); placeLabels(selectedGlyphs().filter(g => ovOf(g).lab)); done(); };
+  $('#lab-rm-all').onclick = () => { record(); for (const [i, v] of [...S.overrides]) if (v.lab) { delete ovFor(i).lab; cleanOv(i); } done(); };
+  $('#lab-lines').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const k = 1 << b.dataset.v, off = b.getAttribute('aria-pressed') === 'true';
+    each(v => { v.lab = Object.assign({}, v.lab, { on: off ? v.lab.on & ~k : v.lab.on | k }); });
+  });
+  // Drag moves a label; a click selects its letter (⌘ or Shift adds it). The frame follows when the drag ends, so the
+  // sheet never moves under the pointer.
+  host.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.tag'); if (!el || e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    tyStop(); hideTag();
+    const i = +el.dataset.i, lab = ovOf(S.gmap.get(i)).lab, z = S.zoom || 1, x0 = e.clientX, y0 = e.clientY;
+    const left = parseFloat(el.style.left), top = parseFloat(el.style.top);
+    let moved = false;
+    el.setPointerCapture(e.pointerId);
+    const move = ev => {
+      const dx = (ev.clientX - x0) / z, dy = (ev.clientY - y0) / z;
+      if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 3) return;
+      if (!moved) { moved = true; record(); }
+      ovFor(i).lab = normLab({ x: lab.x + dx, y: lab.y + dy, on: lab.on });
+      el.style.left = r2(left + dx) + 'px'; el.style.top = r2(top + dy) + 'px';
+    };
+    const up = ev => {
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      if (moved) { done(); return; }
+      if (ev.type === 'pointercancel') return;
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey) { S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i); } else S.sel = new Set([i]);
+      S.anchor = i;
+      paintSelection();
+    };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+  host.addEventListener('dblclick', e => e.stopPropagation());
+  // Pointing at a label marks its letter.
+  const mark = on => e => { const t = e.target.closest('.tag'), sp = t && out.querySelector(`.g[data-i="${t.dataset.i}"]`); if (sp) sp.classList.toggle('hov', on); };
+  host.addEventListener('pointerover', mark(true)); host.addEventListener('pointerout', mark(false));
+}
+
 /* ---------------- right panel ---------------- */
 const press = (sel, v) => $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
 const ovOf = g => S.overrides.get(g.i) || {};
@@ -3398,6 +3549,8 @@ function renderSelPanel(gs) {
   $('#sel-sw-wrap').classList.toggle('off', !nOut);
   colCtl.sel?.sync();
   $('#col-sel-auto').disabled = !gs.some(g => g.col);
+
+  syncLab(gs);
 
   // box
   const nBox = gs.filter(g => g.box).length, bands = selBands();
@@ -4301,6 +4454,7 @@ function exportFiles(app, withHowto) {
   const noGuides = $('#exp-guides').checked && !Object.values(S.guides).some(Boolean);
   toast(`Saved ${name}` + (withHowto ? ' and its how-to' : ` · ${RUN_HINT[app]}`) + (demo ? '. Sample fonts (Inter, Lora) only match if they are installed.' : '') +
     (noGuides ? '. Include in export is on, but no guidelines are switched on.' : '') +
+    (labeled().length ? '. Labels are not in the .jsx: use PNG for them.' : '') +
     (exportPatSkipped ? `. The pattern is too fine to export (more than ${PAT_MAX} pieces): make the Cell size larger, or use PNG.` : ''));
 }
 
@@ -4320,9 +4474,9 @@ function faceB64(css) {
   }
   return b64Cache.get(css);
 }
-// o: { scale, transparent, guides }. Crop: the frame.
+// o: { scale, transparent, guides, labels }. Crop: the frame.
 function pngSVG(o) {
-  const { x: X, y: Y, w: W, h: H } = frame();
+  const f = frame(o.labels), { x: X, y: Y, w: W, h: H } = f;
   const used = [...new Set(S.lines.flat().map(g => g.st.css))].filter(c => faceBytes.has(c));
   const faces = used.map(c => `@font-face{font-family:"${c}";src:url(data:font/sfnt;base64,${faceB64(c)})}`).join('');
   const txt = out.cloneNode(true);
@@ -4335,14 +4489,24 @@ function pngSVG(o) {
     whiteSpace: 'pre', fontKerning: 'normal', fontSynthesis: 'none',
   });
   // The canvas rules for the letters (see #out in the CSS), minus selection and hover.
-  const rules = `.ln{white-space:pre}.bl{display:inline-block;width:0;height:0;vertical-align:baseline}` +
+  let rules = `.ln{white-space:pre}.bl{display:inline-block;width:0;height:0;vertical-align:baseline}` +
     `.g{position:relative;font-synthesis:none}.g.rot{display:inline-block}.g.stroke{color:transparent}`;
+  let labs = '';
+  if (o.labels && $('#labels').firstChild) {
+    const el = $('#labels').cloneNode(true);
+    el.removeAttribute('id');
+    for (const t of el.children) t.classList.remove('sel');
+    Object.assign(el.style, { position: 'absolute', left: -X + 'px', top: -Y + 'px' });
+    rules += `.tag{position:absolute;width:max-content;display:grid;justify-items:start;gap:1px;font:${LAB_PT}px/${LAB_LH}px ${labFont()};text-transform:uppercase;color:#000}.u{text-transform:none}` +
+      `.tag>span{background:${getComputedStyle(document.documentElement).getPropertyValue('--tag').trim()};padding:0 3px 0 2px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:1.5px;white-space:nowrap}`;
+    labs = new XMLSerializer().serializeToString(el);
+  }
   const w = Math.round(W * o.scale), h = Math.round(H * o.scale);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${W} ${H}">` +
     `<style>${faces}${rules}</style>` +
-    `<g transform="translate(${-X} ${-Y})">${decoMarkup(true, o.guides, !o.transparent)}</g>` +
+    `<g transform="translate(${-X} ${-Y})">${decoMarkup(true, o.guides, !o.transparent, f)}</g>` +
     `<foreignObject width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:${W}px;height:${H}px">` +
-    new XMLSerializer().serializeToString(txt) + `</div></foreignObject></svg>`;
+    new XMLSerializer().serializeToString(txt) + labs + `</div></foreignObject></svg>`;
   return { svg, w, h };
 }
 async function pngBlob(o) {
@@ -4363,12 +4527,14 @@ function exportPNG() {
   $('#png-scale').onclick = e => { const b = e.target.closest('button'); if (b) { P.scale = +b.dataset.v; sync(); } };
   $('#png-transparent').checked = P.transparent;
   $('#png-guides').checked = P.guides;
+  $('#png-labels').checked = P.labels;
   sync();
   dlg.returnValue = '';
   dlg.onclose = () => {
     const v = dlg.returnValue;
     P.transparent = $('#png-transparent').checked;
     P.guides = $('#png-guides').checked;
+    P.labels = $('#png-labels').checked;
     save();
     if (v === 'download' || v === 'copy') pngOut(v === 'copy');
   };
@@ -4376,7 +4542,7 @@ function exportPNG() {
 }
 
 async function pngOut(copy) {
-  const o = Object.assign({}, S.png), f = frame(), side = Math.max(f.w, f.h);
+  const o = Object.assign({}, S.png), f = frame(S.png.labels), side = Math.max(f.w, f.h);
   let note = '';
   if (side * o.scale > PNG_MAX) {
     o.scale = [4, 2, 1].find(s => side * s <= PNG_MAX) || PNG_MAX / side;
@@ -4492,6 +4658,7 @@ function loadSpecimen(src) {
       if (Number.isFinite(v.ru)) w.ru = clamp(v.ru, -1, 1);
       if (v.box && typeof v.box === 'object') w.box = v.box;
       if (typeof v.col === 'string') w.col = v.col;
+      if (normLab(v.lab)) w.lab = normLab(v.lab);
       if (!ovEmpty(w)) S.overrides.set(e[0], w);
     }
     fixDeco();
@@ -4528,6 +4695,11 @@ function fixDeco() {
   for (const [k, v] of S.overrides) {
     if (v.box) S.overrides.set(k, Object.assign({}, v, { box: normStyle(v.box) }));
     if ('col' in v && !hexOf(v.col)) { const w = Object.assign({}, S.overrides.get(k)); delete w.col; S.overrides.set(k, w); }
+    if ('lab' in v) {
+      const w = Object.assign({}, S.overrides.get(k)), l = normLab(v.lab);
+      if (l) w.lab = l; else delete w.lab;
+      S.overrides.set(k, w);
+    }
     if ('sz' in v) {
       const w = Object.assign({}, S.overrides.get(k));
       if (Number.isFinite(v.sz)) w.sz = clamp(Math.round(v.sz), SZ_MIN, SZ_MAX); else delete w.sz;
@@ -4836,7 +5008,7 @@ async function boot() {
     if (saved.expAsk === 'howto' || saved.expAsk === 'script') S.expAsk = saved.expAsk;
     if (Array.isArray(saved.recent)) S.recent = saved.recent.map(hexOf).filter(Boolean).slice(0, RECENT_MAX);
     if (saved.png && typeof saved.png === 'object') S.png = {
-      scale: [1, 2, 4].includes(saved.png.scale) ? saved.png.scale : 2, transparent: !!saved.png.transparent, guides: !!saved.png.guides };
+      scale: [1, 2, 4].includes(saved.png.scale) ? saved.png.scale : 2, transparent: !!saved.png.transparent, guides: !!saved.png.guides, labels: saved.png.labels !== false };
     if (saved.panelW) for (const k of ['l', 'r']) if (Number.isFinite(saved.panelW[k])) S.panelW[k] = saved.panelW[k];
     if (Array.isArray(saved.collapsed)) S.collapsed = new Set(saved.collapsed.filter(n => typeof n === 'string'));
     if (Array.isArray(saved.groupsClosed)) S.groupsClosed = new Set(saved.groupsClosed.filter(n => typeof n === 'string'));
@@ -4863,6 +5035,7 @@ async function boot() {
 
   cloneBoxEditor();
   setupHints();
+  setupLabels();
   setupGroupFolds();
   setupTabs();
   setupSnap();

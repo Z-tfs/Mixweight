@@ -30,10 +30,11 @@ Everything is in `index.html` (~3300 lines) plus `demo-fonts.js`. Line numbers d
 - Fit lines (V4.2, `S.fit`): `fitLines()` runs after wrapping, scales each line's `size`, `nom` and `jit` by `S.fits[k]` (two decimals), then corrects once; never iterate it. Guides and the caret read `fitOf(k)`.
 - Lead letter (V4.2, `S.big` / `bigSize` / `bigSeed`): `leadLetters()`, called from `fitLines()` after wrapping; the picked letter has `g.big`.
 - Rotation in Illustrator (measured in the owner's V4.2 test): a rotated letter takes the width of its turned em box (advance × 1 em), centred. `rotTracking()` takes the extra width back through tracking, in the AI export only; `D.ind` is each line's indent when a line starts with a rotated letter. The script centres the frame, not the text, on the artboard.
+- Static labels (banner `labels`): override `lab` = `{ x, y, on }`: the label's top-left corner from the centre of the letter's em box, in pt, and one bit per `tagRows()` line; `normLab()` checks it. `labelRects()` measures without the page, so zoom doesn't matter. `frame(true)` (canvas, PNG with labels) grows for labels; `frame()` (the `.jsx`) never does. `placeLabels()` picks the spot when they are added. Not in the `.jsx`.
 - Typing on the canvas (V4.1): banner `typing on the canvas`. A hidden textarea `#type-in` holds `S.text`; every change goes through `setText()`, the same path as the Text field. `TY` holds the typing state; the caret and the typed selection draw in `#selmarks` (`caretMarkup()`). A single click opens the right panel 260 ms later (`selOpenT`) so a double-click can start typing first.
 - `compute()` builds `S.lines`: one object per character (`st`, `size`, `jit`, `tr`, `va`, `bs`, plus rotation and stroke). Per-letter size, baseline or tracking changes belong there or in a pass right after it.
 - `render()` draws the text as one HTML `<span>` per letter (family from `g.st.css`, variable instance from `g.st.fvs`) inside `#out`, then `layout()` measures every letter into `S.gmap` (`g.x`, `g.adv`, `g.y`, `S.lb[k]` baselines). Boxes, guidelines and all exports work from those numbers, in block coordinates (x from the text block's left edge, y down from the line's baseline). Rotation turns about the centre of the em box (`ROT_PIVOT`).
-- `S.overrides` holds the user's manual per-letter edits (`style`, `va`, `cs`, `sz`, `fill`, `sw`, `rot`, `ra`, `ru`, `box`, `col`). Manual edits always win over automatic choices. A letter box placed by Random letter boxes carries `box.auto`; one whose fill was set by hand carries `box.hand`; one styled in the selection's Box style editor carries `box.own`.
+- `S.overrides` holds the user's manual per-letter edits (`style`, `va`, `cs`, `sz`, `fill`, `sw`, `rot`, `ra`, `ru`, `box`, `col`, `lab`). Manual edits always win over automatic choices. A letter box placed by Random letter boxes carries `box.auto`; one whose fill was set by hand carries `box.hand`; one styled in the selection's Box style editor carries `box.own`.
 - Colours are RGB hex in state (box style `fill` / `stroke`, `textCol`, `bgCol`, `guideCol`, letter override `col`); `normStyle()` migrates v3.x grey ink percentages. The export writes them through `xcol()`: a neutral grey as ink % (0 white, 100 black), any other colour as `'rrggbb'`.
 - Terminology: "Seed" in the UI is the random-number seed (`S.seed`, typeable). Do not reuse that word for anything new without checking with the owner.
 
@@ -191,7 +192,7 @@ One click sets a whole look from the settings that already exist, so it needs no
 
 ## Parked for V4.x (specs kept, do not build in V4)
 
-### Static labels
+### Static labels (built after V4.2; not yet in the `.jsx`)
 A fixed version of the hover info tag.
 - Select letters, then attach a label to each selected letter. The label has the same content as the hover tag, one line per field, in this order: font family, style, size, baseline shift, tracking. The hover tag's look is the reference: stacked gray highlight boxes, small black uppercase underlined sans text (`reference/hover-tag.png`). Reuse `tagRows()` / `fillTag()` rather than duplicating the content logic.
 - Per label, the user can switch each of the five lines on or off. The default is all five.
